@@ -29,8 +29,8 @@ export function safePath(value: unknown, fallback: string): string {
 }
 
 export const STATUS_LABEL: Record<string, { text: string; className: string }> = {
-  PENDING: { text: "Menunggu", className: "bg-orange/15 text-orange" },
-  PAID: { text: "Lunas", className: "bg-green/15 text-green" },
-  EXPIRED: { text: "Kedaluwarsa", className: "bg-card-2 text-muted" },
-  FAILED: { text: "Gagal", className: "bg-red/15 text-red" },
+  PENDING: { text: "Menunggu", className: "bg-warn/10 text-warn" },
+  PAID: { text: "Lunas", className: "bg-ok/10 text-ok" },
+  EXPIRED: { text: "Kedaluwarsa", className: "bg-mist text-muted" },
+  FAILED: { text: "Gagal", className: "bg-sale/10 text-sale" },
 };

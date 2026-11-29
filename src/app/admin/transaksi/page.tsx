@@ -2,6 +2,8 @@ import Link from "next/link";
 import { all, type Transaction } from "@/lib/db";
 import { rupiah, STATUS_LABEL, tanggal } from "@/lib/format";
 
+export const metadata = { title: "Transaksi — Admin Wearwise" };
+
 const FILTERS = ["SEMUA", "PAID", "PENDING", "EXPIRED", "FAILED"] as const;
 
 export default async function AdminTransactions({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -26,41 +28,42 @@ export default async function AdminTransactions({ searchParams }: { searchParams
           <Link
             key={f}
             href={f === "SEMUA" ? "/admin/transaksi" : `/admin/transaksi?status=${f}`}
-            className={`rounded-full px-3.5 py-1.5 text-[15px] transition ${
-              status === f ? "bg-blue text-white" : "bg-card text-label-2 hover:text-label"
+            aria-current={status === f ? "page" : undefined}
+            className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+              status === f ? "border-soga bg-soga/10 text-soga" : "border-line text-sub hover:text-ink"
             }`}
           >
             {f === "SEMUA" ? "Semua" : STATUS_LABEL[f].text}
           </Link>
         ))}
-        <p className="ml-auto text-[15px] text-label-2">
-          Lunas di daftar ini: <span className="font-semibold text-green tabular-nums">{rupiah(total)}</span>
+        <p className="ml-auto text-[15px] text-sub">
+          Lunas di daftar ini: <span className="font-medium text-ok tabular-nums">{rupiah(total)}</span>
         </p>
       </div>
 
-      <div className="card overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-[15px]">
+      <div className="overflow-x-auto rounded-[12px] border border-line bg-card">
+        <table className="w-full min-w-[760px] text-left text-[14px]">
           <thead className="text-[13px] text-muted">
-            <tr className="border-b border-separator/60">
-              <th className="px-5 py-3 font-normal">Order ID</th>
-              <th className="px-3 py-3 font-normal">Pengguna</th>
-              <th className="px-3 py-3 font-normal">Paket</th>
-              <th className="px-3 py-3 text-right font-normal">Jumlah</th>
-              <th className="px-3 py-3 font-normal">Metode</th>
-              <th className="px-3 py-3 font-normal">Status</th>
-              <th className="px-5 py-3 font-normal">Tanggal</th>
+            <tr className="border-b border-line">
+              <th className="px-5 py-3 font-medium">Order ID</th>
+              <th className="px-3 py-3 font-medium">Pengguna</th>
+              <th className="px-3 py-3 font-medium">Paket</th>
+              <th className="px-3 py-3 text-right font-medium">Jumlah</th>
+              <th className="px-3 py-3 font-medium">Metode</th>
+              <th className="px-3 py-3 font-medium">Status</th>
+              <th className="px-5 py-3 font-medium">Tanggal</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-separator/60">
+          <tbody className="divide-y divide-line">
             {txs.map((t) => (
               <tr key={t.id}>
-                <td className="px-5 py-3 font-mono text-[13px]">{t.order_id}</td>
+                <td className="px-5 py-3 text-[13px] tabular-nums">{t.order_id}</td>
                 <td className="px-3 py-3">{t.email}</td>
                 <td className="px-3 py-3">{t.package_name} ({t.quota_amount}×)</td>
                 <td className="px-3 py-3 text-right tabular-nums">{rupiah(t.amount)}</td>
                 <td className="px-3 py-3 text-[13px] text-muted">{t.payment_type ?? "-"}</td>
                 <td className="px-3 py-3">
-                  <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${STATUS_LABEL[t.status].className}`}>
+                  <span className={`badge ${STATUS_LABEL[t.status].className}`}>
                     {STATUS_LABEL[t.status].text}
                   </span>
                 </td>
@@ -69,7 +72,7 @@ export default async function AdminTransactions({ searchParams }: { searchParams
             ))}
           </tbody>
         </table>
-        {txs.length === 0 && <p className="px-5 py-6 text-label-2">Belum ada transaksi.</p>}
+        {txs.length === 0 && <p className="px-5 py-6 text-sub">Belum ada transaksi.</p>}
       </div>
     </div>
   );

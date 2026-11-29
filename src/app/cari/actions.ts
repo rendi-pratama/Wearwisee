@@ -80,7 +80,7 @@ export async function searchAction(_prev: FinderState, formData: FormData): Prom
 
   // Cari 2 foto inspirasi per outfit, paralel.
   const photos = await Promise.all(rec.outfits.map((o, i) => searchPhotos(o.kata_kunci_gambar, 2, i * 2)));
-  const result: SearchResult = { rec, photos };
+  const result: SearchResult = { rec, photos, mode: process.env.AI_MODE === "claude" ? "claude" : "contoh" };
 
   const saved = one<{ id: number }>(
     `INSERT INTO searches (user_id, query_text, activity, style, color, mood, had_image, ai_result)

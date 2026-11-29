@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { safePath } from "@/lib/format";
 import { AuthForm } from "../AuthForm";
+import { AuthShell } from "../AuthShell";
 
 export const metadata = { title: "Masuk — Wearwise" };
 
@@ -11,10 +12,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getCurrentUser()) redirect(next ?? "/cari");
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <p className="eyebrow">Selamat datang kembali</p>
-      <h1 className="mb-6 mt-1 font-display text-[34px] font-bold leading-[41px]">Masuk ke Wearwise</h1>
+    <AuthShell title="Selamat datang kembali" intro="Masuk untuk melanjutkan pencarian outfitmu.">
       <AuthForm mode="login" next={next} />
-    </div>
+    </AuthShell>
   );
 }

@@ -194,8 +194,7 @@ export function sampleRecommendation(input: FinderInput): Recommendation {
   return {
     ringkasan:
       `Untuk "${input.query}", kombinasi di bawah ini menyeimbangkan kenyamanan dan penampilan` +
-      (extra.length ? ` dengan ${extra.join(", ")}.` : ".") +
-      " (Mode contoh: jawaban ini disiapkan, bukan dari AI sungguhan.)",
+      (extra.length ? ` dengan ${extra.join(", ")}.` : "."),
     palet_warna: t.palet_warna,
     outfits: t.outfits,
     tips: input.image

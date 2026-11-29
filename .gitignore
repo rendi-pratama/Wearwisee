@@ -43,3 +43,8 @@ next-env.d.ts
 # database lokal
 /data/
 !.env.example
+
+# artefak lokal skill desain
+/.impeccable/hook.cache.json
+/.impeccable/review/
+/.impeccable/questions/

@@ -1,22 +1,27 @@
 import type { Metadata, Viewport } from "next";
+import { Figtree, Jost } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
+// Font di-host sendiri oleh Next.js (diunduh saat build, tidak memanggil Google saat dibuka pengguna).
+const heading = Jost({ subsets: ["latin"], variable: "--font-heading", weight: ["400", "500", "600"] });
+const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
+
 export const metadata: Metadata = {
-  title: "Wearwise — AI Fashion Finder",
-  description: "Ceritakan kebutuhanmu, Wearwise mencarikan inspirasi outfit yang pas.",
+  title: "Wearwise — Cari outfit untuk acara apa pun",
+  description: "Ceritakan acaramu, Wearwise merangkai kombinasi outfit lengkap dengan foto inspirasinya.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme="dark" className="h-full">
-      <body className="flex min-h-full flex-col bg-bg">
+    <html lang="id" className={`${heading.variable} ${body.variable} h-full`}>
+      <body className="flex min-h-full flex-col">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

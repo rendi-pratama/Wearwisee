@@ -1,0 +1,246 @@
+{
+  "title": "Pilih dunia visual Wearwise",
+  "question": "Arah utama hasil acak adalah Papan Kos. Pakai, ambil alternatif, atau acak ulang.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Papan Kos",
+      "kicker": "THE ROLL",
+      "lineage": "Papan gabus di atas meja kamar kos, tempat foto OOTD, potongan kain, dan nota belanja ditempel",
+      "thesis": "Pencarian adalah kartu yang kamu sematkan di papan; hasilnya kembali tersemat di sebelahnya.",
+      "palette": [
+        "#A8794B",
+        "#1F4E4D",
+        "#FAF7F0",
+        "#E2382B",
+        "#F4C21B",
+        "#2B59C3",
+        "#1B1B1B"
+      ],
+      "materials": [
+        "gabus",
+        "cetak foto 4R berbingkai putih",
+        "selotip kertas",
+        "kartu indeks",
+        "paku payung"
+      ],
+      "viewport": "Seluruh layar dinding gabus; kartu indeks besar di tengah-kiri ADALAH form cari dengan tombol berpaku merah, dikelilingi foto OOTD bertempel label acara.",
+      "risk": "Bisa berubah jadi blog kerajinan yang berantakan bila setiap elemen diberi selotip dan dimiringkan.",
+      "raised": [
+        {
+          "from": "challenger-glazier",
+          "raise": "Warna paku adalah sistem status (merah = aksi, kuning = terpilih, biru = info), tidak pernah hiasan."
+        },
+        {
+          "from": "challenger-airport",
+          "raise": "Layar pertama hanya membawa satu keputusan: kartu pencarian, dalam skala besar."
+        },
+        {
+          "from": "challenger-splitflap",
+          "raise": "Daftar item outfit disusun sebagai baris bergaris dengan kolom tetap (Atasan / Bawahan / Alas kaki), supaya kolase tidak mengorbankan keterbacaan."
+        },
+        {
+          "from": "challenger-algorave",
+          "raise": "Saat mengetik, kartu menampilkan tag yang ia pahami (acara, warna, suasana) sebelum dikirim."
+        },
+        {
+          "from": "challenger-daylight",
+          "raise": "Hanya satu sorotan yang bergerak: keadaan aktif berpindah, semua yang lain diam."
+        }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Label Distro",
+      "kicker": "IMPECCABLEâ€™S PICK",
+      "lineage": "Hangtag, label tenun leher, dan stiker ukuran distro Bandung",
+      "thesis": "Setiap outfit datang sebagai hangtag: nama, chip ukuran-acara, dan nomor seperti barcode.",
+      "palette": [
+        "#23315C",
+        "#D6B98C",
+        "#FF6A1A",
+        "#111111",
+        "#F2F2F2"
+      ],
+      "materials": [
+        "kertas kraft",
+        "label tenun",
+        "tali gantung",
+        "mata ayam logam",
+        "stiker ukuran"
+      ],
+      "viewport": "Bidang denim indigo penuh; hangtag kraft raksasa tergantung tali memuat kolom cari, stiker ukuran sebagai pilihan acara.",
+      "risk": "Estetika distro bisa terasa era 2010-an; ini arah yang paling akrab dan paling mudah ditebak untuk fashion lokal."
+    },
+    {
+      "id": "challenger-streaming",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-streaming-title-card-wall",
+      "label": "Rak Gaya",
+      "verdict": "competitive",
+      "lineage": "Dinding katalog layanan streaming",
+      "thesis": "Inspirasi outfit sebagai baris-baris yang bisa digeser; tile yang difokus membesar dan memperlihatkan isinya.",
+      "palette": [
+        "#0E0E10",
+        "#FF5A36",
+        "#F5F5F5"
+      ],
+      "materials": [
+        "foto penuh sebagai poster",
+        "baris geser horizontal"
+      ],
+      "viewport": "Kolom cari sebagai baris teratas, di bawahnya baris Kuliah, Kerja, Kondangan berisi tile foto.",
+      "case": "Sangat dikenali anak muda (menang identifikasi audiens), tapi menaruh penjelajahan di atas pencarian sehingga kalah jelas untuk produk cari-dulu.",
+      "risk": "Pola yang paling mudah terasa seperti template, hal yang ingin kamu hindari.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-streaming-title-card-wall-hero.webp"
+    },
+    {
+      "id": "challenger-airport",
+      "kind": "challenger",
+      "catalogId": "wayfinding-cartography-signage-terminal-yellow-wayfinding",
+      "label": "Papan Petunjuk Bandara",
+      "verdict": "declined",
+      "lineage": "Sistem tanda kuning bandara internasional",
+      "thesis": "Pencarian sebagai titik keputusan; setiap acara adalah gerbang tujuan.",
+      "palette": [
+        "#FFD400",
+        "#111111",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "panel kuning",
+        "piktogram"
+      ],
+      "viewport": "Pita kuning besar berisi satu pertanyaan dan kolom cari.",
+      "case": "Jelas, tapi anak muda tidak mengaitkan berpakaian dengan bandara.",
+      "risk": "Terasa seperti aplikasi transportasi.",
+      "kept": "Satu keputusan per layar pertama.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-terminal-yellow-wayfinding-hero.webp"
+    },
+    {
+      "id": "challenger-glazier",
+      "kind": "challenger",
+      "catalogId": "craft-making-glazier-colorfield-partition",
+      "label": "Dinding Kaca Warna",
+      "verdict": "declined",
+      "lineage": "Partisi kaca berbingkai baja",
+      "thesis": "Setiap panel kaca satu pernyataan; warna hanya untuk yang penting sekarang.",
+      "palette": [
+        "#111111",
+        "#EEF2F0",
+        "#1F4FD8",
+        "#E0A21B",
+        "#7A1E2B"
+      ],
+      "materials": [
+        "bingkai baja hitam",
+        "kaca seeded"
+      ],
+      "viewport": "Grid panel bening, satu panel kobalt menyala berisi kolom cari.",
+      "case": "Elegan tapi asing bagi audiens dan tidak menjelaskan fashion.",
+      "risk": "Dingin dan arsitektural.",
+      "kept": "Warna sebagai sistem status, bukan hiasan.",
+      "hero": "https://impeccable.style/worlds/cards/craft-making-glazier-colorfield-partition-hero.webp"
+    },
+    {
+      "id": "challenger-splitflap",
+      "kind": "challenger",
+      "catalogId": "signals-instruments-split-flap-concourse",
+      "label": "Papan Keberangkatan",
+      "verdict": "declined",
+      "lineage": "Papan split-flap stasiun",
+      "thesis": "Rekomendasi berputar masuk seperti jadwal keberangkatan.",
+      "palette": [
+        "#111111",
+        "#FFFFFF",
+        "#F2A20C"
+      ],
+      "materials": [
+        "flap hitam",
+        "bingkai baja"
+      ],
+      "viewport": "Papan hitam, baris acara dan outfit berputar huruf demi huruf.",
+      "case": "Animasinya menarik, tapi menyembunyikan foto yang justru bukti utama.",
+      "risk": "Novelty yang cepat membosankan.",
+      "kept": "Baris bergaris dengan kolom tetap untuk data outfit.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-split-flap-concourse-hero.webp"
+    },
+    {
+      "id": "challenger-algorave",
+      "kind": "challenger",
+      "catalogId": "medium-native-algorave-source-floor",
+      "label": "Panggung Live Code",
+      "verdict": "declined",
+      "lineage": "Pertunjukan algorave",
+      "thesis": "Permintaanmu diedit langsung dan hasilnya berubah di depan mata.",
+      "palette": [
+        "#050505",
+        "#39FF88",
+        "#FF3DCB",
+        "#FFB000"
+      ],
+      "materials": [
+        "terminal proyektor",
+        "kode monospace"
+      ],
+      "viewport": "Buffer kode hitam dengan kolom cari sebagai baris kursor.",
+      "case": "Terlalu teknis; menjauhkan pengguna non-teknis.",
+      "risk": "Terasa seperti alat developer.",
+      "kept": "Perubahan yang akan terjadi terlihat sebelum dikirim.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-algorave-source-floor-hero.webp"
+    },
+    {
+      "id": "challenger-daylight",
+      "kind": "challenger",
+      "catalogId": "architecture-inhabitable-space-daylight-section",
+      "label": "Potongan Cahaya",
+      "verdict": "declined",
+      "lineage": "Gambar potongan arsitektur dengan jalur matahari",
+      "thesis": "Outfit mengikuti jam: pagi kuliah, siang kerja, malam kondangan.",
+      "palette": [
+        "#F2EFE8",
+        "#2A2A2A",
+        "#E9B949",
+        "#5B7DA8"
+      ],
+      "materials": [
+        "dinding kapur",
+        "pochÃ© arang"
+      ],
+      "viewport": "Satu potongan ruangan panjang dengan pita cahaya bergerak.",
+      "case": "Puitis tapi tidak membantu orang mencari outfit dengan cepat.",
+      "risk": "Lambat dan abstrak.",
+      "kept": "Satu sorotan aktif yang bergerak.",
+      "hero": "https://impeccable.style/worlds/cards/architecture-inhabitable-space-daylight-section-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "code"
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "Standar kategori",
+    "thesis": "Toko fashion online yang bersih: latar putih, grid foto produk, tipografi rapi.",
+    "palette": [
+      "#FFFFFF",
+      "#111111",
+      "#E5E5E5"
+    ],
+    "materials": [
+      "grid bersih",
+      "fotografi produk"
+    ],
+    "viewport": "Kolom cari besar di atas, grid foto inspirasi di bawahnya.",
+    "risk": "Tidak bisa dibedakan dari situs fashion lain, sengaja begitu."
+  },
+  "steer": true
+}

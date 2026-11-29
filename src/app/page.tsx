@@ -1,147 +1,136 @@
 import Link from "next/link";
-import { all, type Package } from "@/lib/db";
+import { one } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { CATEGORIES, HERO } from "@/lib/photos";
+import { CATEGORIES, HERO, HERO_RESULT, LOOKS, type Look } from "@/lib/photos";
 import { rupiah } from "@/lib/format";
+import { Icon } from "@/components/Icon";
+import { PaletteStrip } from "@/components/PaletteStrip";
 
-const STEPS = [
-  { n: "1", title: "Ceritakan", text: "Tulis kebutuhanmu: acara, gaya, warna favorit, suasana hati. Boleh tambah foto referensi." },
-  { n: "2", title: "AI memahami", text: "Wearwise membaca permintaanmu dan menyusun kombinasi yang realistis untuk iklim tropis." },
-  { n: "3", title: "Dapat inspirasi", text: "Tiga kombinasi outfit lengkap, palet warna, tips, dan foto inspirasi yang relevan." },
-];
+function LookCard({ look }: { look: Look }) {
+  return (
+    <Link href={`/cari?q=${encodeURIComponent(look.q)}`} className="group mb-8 block break-inside-avoid">
+      <img src={look.photo.src} alt={look.photo.alt} loading="lazy" className="w-full rounded-[8px] bg-mist object-cover" />
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-[15px] font-medium transition-colors group-hover:text-soga">{look.judul}</p>
+        <PaletteStrip colors={look.palet} size={10} />
+      </div>
+      <p className="mt-1 text-[13px] leading-5 text-muted">
+        {look.acara} · {look.atasan}, {look.bawahan.toLowerCase()}
+      </p>
+    </Link>
+  );
+}
 
 export default async function HomePage() {
   const user = await getCurrentUser();
-  const packages = all<Package>("SELECT * FROM packages WHERE is_active = 1 ORDER BY price");
-  const startHref = user ? "/cari" : "/daftar";
+  const cheapest = one<{ price: number }>("SELECT MIN(price) AS price FROM packages WHERE is_active = 1");
 
   return (
     <>
-      {/* Hero: foto penuh + scrim + judul */}
-      <section className="relative isolate overflow-hidden">
-        <img src={HERO.src} alt={HERO.alt} className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_25%]" />
-        <div className="scrim absolute inset-0 -z-10" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
-        <div className="mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-14 pt-24 sm:min-h-[600px]">
-          <p className="eyebrow !text-orange">AI Fashion Finder</p>
-          <h1 className="mt-2 max-w-2xl font-display text-[44px] font-bold leading-[1.05] tracking-[-1px] sm:text-[64px] lg:text-[80px] lg:leading-[84px]">
-            Cerita dulu. Outfit menyusul.
+      {/* Hero: teks dan form di kiri, contoh hasil Wearwise di kanan */}
+      <section className="container-page grid items-center gap-12 py-12 lg:min-h-[calc(100svh-108px)] lg:grid-cols-[1fr_1fr] lg:gap-16 lg:py-16">
+        <div className="max-w-xl">
+          <h1 className="heading text-[40px] leading-[1.06] tracking-[-0.02em] sm:text-[52px] sm:tracking-[-0.03em] xl:text-[64px]">
+            Bilang mau ke mana, Wearwise pilihkan outfitnya
           </h1>
-          <p className="mt-4 max-w-xl text-[19px] leading-[27px] text-white/80 sm:text-[21px] sm:leading-[29px]">
-            Bilang mau ke mana dan ingin terlihat seperti apa. Wearwise mencarikan kombinasi pakaian dan inspirasi
-            gambarnya, seperti mesin pencari khusus fashion.
+          <p className="mt-6 max-w-[36rem] text-[18px] leading-[28px] text-sub">
+            Ceritakan acaramu dalam satu kalimat. Kamu dapat tiga kombinasi lengkap dari atasan sampai alas kaki, lengkap
+            dengan palet warna dan foto inspirasi.
           </p>
 
-          {/* Kotak pencarian langsung dari halaman depan */}
-          <form action="/cari" className="mt-8 flex w-full max-w-xl flex-col gap-2 rounded-[22px] bg-[rgba(29,29,31,0.8)] p-2 backdrop-blur-xl sm:flex-row">
-            <label htmlFor="hero-q" className="sr-only">Cari outfit</label>
-            <input
-              id="hero-q"
-              name="q"
-              placeholder="Contoh: outfit kuliah hari Senin, warna earth tone"
-              className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[17px] outline-none placeholder:text-label-2"
-            />
-            <button className="btn btn-primary">Cari outfit</button>
+          <form action="/cari" className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="hero-q" className="sr-only">Outfit seperti apa yang kamu cari</label>
+            <div className="relative flex-1">
+              <Icon name="search" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+              <input id="hero-q" name="q" placeholder="Contoh: kondangan siang, batik" className="field h-12 pl-11" />
+            </div>
+            <button className="btn btn-primary h-12 px-6">Cari outfit</button>
           </form>
-          <p className="mt-3 text-[13px] text-white/60">
-            {user ? `Sisa kuotamu: ${user.quota} pencarian.` : "Daftar gratis, langsung dapat 3 kali pencarian."}
+
+          <p className="mt-4 text-[13px] text-muted">
+            {user ? `Sisa kuotamu ${user.quota} pencarian` : "Gratis 3 pencarian setelah daftar"}
           </p>
         </div>
-      </section>
 
-      {/* Kategori: bento foto */}
-      <section className="mx-auto max-w-6xl px-4 pt-16">
-        <p className="eyebrow">Kategori</p>
-        <h2 className="mt-1 font-display text-[34px] font-bold leading-[41px]">Mulai dari acaramu</h2>
-        <div className="mt-6 grid auto-rows-[220px] grid-cols-2 gap-3 sm:auto-rows-[260px] lg:grid-cols-4">
-          {CATEGORIES.map((c, i) => (
-            <Link
-              key={c.slug}
-              href={`/cari?q=${encodeURIComponent(c.prompt)}&activity=${encodeURIComponent(c.name)}`}
-              className={`group relative isolate overflow-hidden rounded-[22px] ${
-                i === 0 ? "col-span-2 row-span-2" : i === 3 ? "col-span-2" : ""
-              }`}
-            >
-              <img
-                src={c.photo.src}
-                alt={c.photo.alt}
-                loading="lazy"
-                className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              />
-              <div className="scrim absolute inset-0 -z-10" />
-              <div className="flex h-full flex-col justify-end p-5">
-                <h3 className={`font-display font-bold ${i === 0 ? "text-[34px]" : "text-[22px]"}`}>{c.name}</h3>
-                <p className="mt-1 text-[15px] leading-5 text-white/80">{c.blurb}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Cara kerja: diagram 3 langkah */}
-      <section className="mx-auto max-w-6xl px-4 pt-20">
-        <p className="eyebrow">Cara kerja</p>
-        <h2 className="mt-1 font-display text-[34px] font-bold leading-[41px]">Tiga langkah, tanpa ribet</h2>
-        <ol className="mt-6 grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
-          {STEPS.map((s, i) => (
-            <li key={s.n} className="contents">
-              <div className={`rounded-[14px] p-5 ${i === 1 ? "bg-blue" : "bg-card"}`}>
-                <span className={`text-[13px] font-semibold ${i === 1 ? "text-white/80" : "text-muted"}`}>Langkah {s.n}</span>
-                <h3 className="mt-1 text-[20px] font-semibold">{s.title}</h3>
-                <p className={`mt-2 text-[15px] leading-5 ${i === 1 ? "text-white/85" : "text-label-2"}`}>{s.text}</p>
-              </div>
-              {i < STEPS.length - 1 && (
-                <div aria-hidden className="flex items-center justify-center text-[22px] text-muted md:px-1">
-                  <span className="rotate-90 md:rotate-0">→</span>
+        <figure className="relative mx-auto w-full max-w-[520px] lg:mr-0">
+          <img src={HERO.src} alt={HERO.alt} className="aspect-[4/5] w-full rounded-[12px] bg-mist object-cover object-top" />
+          {/* Momen: contoh hasil yang benar-benar dihasilkan Wearwise */}
+          <figcaption className="absolute inset-x-4 bottom-4 rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)] sm:inset-x-auto sm:-left-12 sm:bottom-8 sm:w-[320px]">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-muted">Contoh hasil · {HERO_RESULT.acara}</span>
+              <PaletteStrip colors={HERO_RESULT.palet} />
+            </div>
+            <p className="mt-2 text-[16px] font-medium leading-6">{HERO_RESULT.judul}</p>
+            <dl className="mt-3 border-t border-line text-[13px]">
+              {HERO_RESULT.rows.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[72px_1fr] gap-3 border-b border-line py-2 last:border-b-0">
+                  <dt className="text-muted">{k}</dt>
+                  <dd>{v}</dd>
                 </div>
-              )}
+              ))}
+            </dl>
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* Kategori acara */}
+      <section className="container-page pt-16">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="heading text-[28px] sm:text-[32px]">Mulai dari acaramu</h2>
+          <Link href="/cari" className="hidden text-[14px] text-sub transition-colors hover:text-ink sm:block">Cari bebas</Link>
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+          {CATEGORIES.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/cari?q=${encodeURIComponent(c.prompt)}&activity=${encodeURIComponent(c.name)}`} className="group block">
+                <img src={c.photo.src} alt={c.photo.alt} loading="lazy" className="aspect-[3/4] w-full rounded-[8px] bg-mist object-cover" />
+                <p className="mt-3 text-[15px] font-medium transition-colors group-hover:text-soga">{c.name}</p>
+                <p className="mt-1 text-[13px] leading-5 text-muted">{c.blurb}</p>
+              </Link>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
 
-      {/* Angka singkat */}
-      <section className="mx-auto grid max-w-6xl gap-3 px-4 pt-6 sm:grid-cols-3">
-        {[
-          { value: "3", label: "pencarian gratis untuk akun baru" },
-          { value: "3", label: "kombinasi outfit di setiap hasil" },
-          { value: "5 MB", label: "batas foto referensi yang bisa diunggah" },
-        ].map((s) => (
-          <div key={s.label} className="card p-6">
-            <p className="font-display text-[64px] font-bold leading-[64px] tracking-[-1.5px] text-blue tabular-nums">{s.value}</p>
-            <p className="mt-2 text-[15px] text-label-2">{s.label}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* Harga */}
-      <section className="mx-auto max-w-6xl px-4 pt-20">
-        <p className="eyebrow">Harga</p>
-        <h2 className="mt-1 font-display text-[34px] font-bold leading-[41px]">Kuota habis? Tambah kapan saja</h2>
-        <p className="mt-2 max-w-xl text-label-2">Bayar lewat QRIS, GoPay, DANA, atau transfer bank. Kuota masuk otomatis setelah pembayaran terkonfirmasi.</p>
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          <div className="card p-6">
-            <h3 className="text-[20px] font-semibold">Gratis</h3>
-            <p className="mt-3 font-display text-[40px] font-bold">Rp0</p>
-            <p className="text-label-2">3 pencarian untuk akun baru</p>
-            <Link href={startHref} className="btn btn-secondary mt-6 w-full">{user ? "Mulai cari" : "Daftar gratis"}</Link>
-          </div>
-          {packages.map((p, i) => (
-            <div key={p.id} className={`rounded-[22px] p-6 ${i === packages.length - 1 ? "bg-blue" : "bg-card"}`}>
-              <h3 className="text-[20px] font-semibold">{p.name}</h3>
-              <p className="mt-3 font-display text-[40px] font-bold">{rupiah(p.price)}</p>
-              <p className={i === packages.length - 1 ? "text-white/80" : "text-label-2"}>
-                {p.quota_amount} pencarian · {rupiah(Math.round(p.price / p.quota_amount))}/pencarian
-              </p>
-              <Link
-                href="/kuota"
-                className={`btn mt-6 w-full ${i === packages.length - 1 ? "bg-white text-black hover:bg-white/90" : "btn-primary"}`}
-              >
-                Beli paket
-              </Link>
-            </div>
+      {/* Lookbook */}
+      <section className="container-page pt-24">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="heading text-[28px] sm:text-[32px]">Lookbook</h2>
+          <p className="hidden text-[14px] text-muted sm:block">Pilih satu tampilan untuk mencari yang mirip</p>
+        </div>
+        <div className="mt-8 columns-2 gap-4 md:columns-3 lg:columns-4 lg:gap-6">
+          {LOOKS.map((l) => (
+            <LookCard key={l.judul} look={l} />
           ))}
         </div>
+      </section>
+
+      {/* Strip layanan */}
+      <section className="container-page pt-16">
+        <ul className="grid divide-y divide-line rounded-[12px] border border-line bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+          <li className="p-6">
+            <p className="text-[15px] font-medium">Cerita satu kalimat</p>
+            <p className="mt-1 text-[14px] leading-[22px] text-sub">
+              Sebut acara, gaya, warna, atau unggah foto referensi. Wearwise tidak mengedit fotomu dan tidak menjual pakaian
+            </p>
+          </li>
+          <li className="p-6">
+            <p className="text-[15px] font-medium">3 pencarian gratis</p>
+            <p className="mt-1 text-[14px] leading-[22px] text-sub">
+              Setiap akun baru langsung bisa mencoba.{" "}
+              {!user && <Link href="/daftar" className="link">Daftar</Link>}
+            </p>
+          </li>
+          <li className="p-6">
+            <p className="text-[15px] font-medium">
+              Kuota mulai {cheapest?.price ? rupiah(cheapest.price) : "-"}
+            </p>
+            <p className="mt-1 text-[14px] leading-[22px] text-sub">
+              Bayar dengan QRIS, GoPay, DANA, ShopeePay, atau transfer bank.{" "}
+              <Link href="/kuota" className="link">Lihat paket</Link>
+            </p>
+          </li>
+        </ul>
       </section>
     </>
   );

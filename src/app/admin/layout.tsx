@@ -5,11 +5,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Semua halaman /admin dicek di server. User biasa diarahkan keluar.
   await requireAdmin();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <p className="eyebrow">Dashboard admin</p>
-      <h1 className="mt-1 font-display text-[34px] font-bold leading-[41px]">Kelola Wearwise</h1>
+    <div className="container-page py-8">
+      <h1 className="heading text-[32px] sm:text-[40px]">Dashboard admin</h1>
       <AdminTabs />
-      <div className="mt-6">{children}</div>
+      <div className="mt-8">{children}</div>
     </div>
   );
 }

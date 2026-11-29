@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/session";
+import { Icon } from "@/components/Icon";
 import { FinderForm } from "./FinderForm";
 
 export const metadata = { title: "Cari Outfit — Wearwise" };
@@ -12,18 +14,28 @@ export default async function CariPage({ searchParams }: { searchParams: SP }) {
   const user = await requireUser(back);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="container-page py-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] text-muted">
+        <Link href="/" className="transition-colors hover:text-ink">Beranda</Link>
+        <Icon name="chevronRight" size={14} />
+        <span className="text-ink">Cari outfit</span>
+      </nav>
+
       {sp.baru && (
-        <p className="mb-6 rounded-[14px] bg-green/15 px-4 py-3 text-[15px] text-green">
-          Akun berhasil dibuat. Kamu dapat 3 kuota pencarian gratis.
+        <p className="mt-6 flex items-center gap-2 rounded-[8px] border border-ok/20 bg-ok/5 px-4 py-3 text-[14px] text-ok">
+          <Icon name="check" size={16} />
+          Akun dibuat, kamu punya 3 pencarian gratis
         </p>
       )}
-      <p className="eyebrow">AI Fashion Finder</p>
-      <h1 className="mt-1 font-display text-[34px] font-bold leading-[41px]">Hai {user.name.split(" ")[0]}, mau tampil seperti apa?</h1>
-      <p className="mb-8 mt-2 max-w-2xl text-label-2">
-        Semakin detail ceritamu, semakin pas rekomendasinya. Wearwise mencarikan inspirasi, bukan mengedit fotomu.
+
+      <h1 className="heading mt-6 text-[32px] leading-[1.15] sm:text-[36px]">Cari outfit</h1>
+      <p className="mt-2 max-w-2xl text-[15px] leading-[24px] text-sub">
+        Semakin detail ceritamu, semakin pas rekomendasinya. Wearwise mencarikan inspirasi, bukan mengedit fotomu
       </p>
-      <FinderForm initialQuery={sp.q} initialActivity={sp.activity} quota={user.quota} />
+
+      <div className="mt-8">
+        <FinderForm initialQuery={sp.q} initialActivity={sp.activity} quota={user.quota} />
+      </div>
     </div>
   );
 }

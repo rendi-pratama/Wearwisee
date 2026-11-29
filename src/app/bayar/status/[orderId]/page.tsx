@@ -4,15 +4,16 @@ import { one, type Transaction } from "@/lib/db";
 import { rupiah, STATUS_LABEL, tanggal } from "@/lib/format";
 import { paymentMode, syncWithMidtrans } from "@/lib/payment";
 import { requireUser } from "@/lib/session";
+import { Icon, type IconName } from "@/components/Icon";
 import { AutoRefresh } from "./AutoRefresh";
 
 export const metadata = { title: "Status Pembayaran — Wearwise" };
 
-const COPY = {
-  PAID: { title: "Pembayaran berhasil", text: "Kuota sudah otomatis ditambahkan ke akunmu." },
-  PENDING: { title: "Menunggu pembayaran", text: "Selesaikan pembayaran. Halaman ini mengecek status otomatis setiap 5 detik." },
-  EXPIRED: { title: "Pembayaran kedaluwarsa", text: "Batas waktu pembayaran habis. Silakan buat pesanan baru." },
-  FAILED: { title: "Pembayaran dibatalkan", text: "Pesanan ini dibatalkan atau ditolak. Silakan buat pesanan baru." },
+const COPY: Record<Transaction["status"], { title: string; text: string; icon: IconName; tone: string }> = {
+  PAID: { title: "Pembayaran berhasil", text: "Kuota sudah otomatis ditambahkan ke akunmu.", icon: "check", tone: "bg-ok text-white" },
+  PENDING: { title: "Menunggu pembayaran", text: "Selesaikan pembayaran. Halaman ini mengecek status otomatis setiap 5 detik.", icon: "clock", tone: "bg-warn text-white" },
+  EXPIRED: { title: "Pembayaran kedaluwarsa", text: "Batas waktu pembayaran habis. Silakan buat pesanan baru.", icon: "clock", tone: "bg-mist text-muted" },
+  FAILED: { title: "Pesanan dibatalkan", text: "Pesanan ini dibatalkan atau ditolak. Silakan buat pesanan baru.", icon: "x", tone: "bg-sale text-white" },
 };
 
 export default async function StatusPage({ params }: { params: Promise<{ orderId: string }> }) {
@@ -37,31 +38,41 @@ export default async function StatusPage({ params }: { params: Promise<{ orderId
   const quotaNow = one<{ quota: number }>("SELECT quota FROM users WHERE id = ?", user.id)!.quota;
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-10">
+    <div className="container-page max-w-[640px] py-12">
       {tx.status === "PENDING" && <AutoRefresh />}
 
-      <div className="card p-6 text-center sm:p-8">
-        <span className={`inline-block rounded-full px-3 py-1 text-[13px] font-semibold ${badge.className}`}>{badge.text}</span>
-        <h1 className="mt-4 font-display text-[28px] font-bold leading-[34px]">{copy.title}</h1>
-        <p className="mt-2 text-label-2">{copy.text}</p>
+      <div className="text-center">
+        <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${copy.tone}`}>
+          <Icon name={copy.icon} size={26} />
+        </span>
+        <h1 className="heading mt-5 text-[32px]">{copy.title}</h1>
+        <p className="mt-2 text-[15px] text-sub">{copy.text}</p>
         {tx.status === "PAID" && (
-          <p className="mt-6 font-display text-[64px] font-bold leading-[64px] tracking-[-1.5px] text-green tabular-nums">
-            +{tx.quota_amount}
+          <p className="mt-4 text-[17px]">
+            <strong className="font-medium tabular-nums">+{tx.quota_amount}</strong> pencarian ditambahkan
           </p>
         )}
-        {syncError && <p className="mt-4 text-[13px] text-orange">{syncError}</p>}
+        {syncError && <p className="mt-3 text-[13px] text-warn">{syncError}</p>}
       </div>
 
-      <div className="card mt-3 divide-y divide-separator/60 px-6 text-[15px]">
-        <div className="flex justify-between py-3"><span className="text-muted">Paket</span><span>{tx.package_name} ({tx.quota_amount}×)</span></div>
-        <div className="flex justify-between py-3"><span className="text-muted">Total</span><span className="tabular-nums">{rupiah(tx.amount)}</span></div>
-        <div className="flex justify-between py-3"><span className="text-muted">Order ID</span><span className="font-mono text-[13px]">{tx.order_id}</span></div>
-        {tx.payment_type && <div className="flex justify-between py-3"><span className="text-muted">Metode</span><span>{tx.payment_type}</span></div>}
-        <div className="flex justify-between py-3"><span className="text-muted">Dibuat</span><span>{tanggal(tx.created_at)}</span></div>
-        <div className="flex justify-between py-3"><span className="text-muted">Sisa kuotamu</span><span className="font-semibold tabular-nums">{quotaNow}</span></div>
-      </div>
+      <dl className="mt-10 border-t border-line text-[14px]">
+        {[
+          ["Status", <span key="s" className={`badge ${badge.className}`}>{badge.text}</span>],
+          ["Paket", `${tx.package_name} (${tx.quota_amount}×)`],
+          ["Total", rupiah(tx.amount)],
+          ["Order ID", tx.order_id],
+          ...(tx.payment_type ? [["Metode", tx.payment_type]] : []),
+          ["Dibuat", tanggal(tx.created_at)],
+          ["Sisa kuotamu", String(quotaNow)],
+        ].map(([k, v]) => (
+          <div key={String(k)} className="flex items-center justify-between border-b border-line py-3">
+            <dt className="text-muted">{k}</dt>
+            <dd className="tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         {tx.status === "PAID" && <Link href="/cari" className="btn btn-primary flex-1">Mulai cari outfit</Link>}
         {tx.status === "PENDING" && paymentMode() === "simulasi" && (
           <Link href={`/bayar/simulasi/${tx.order_id}`} className="btn btn-primary flex-1">Lanjutkan pembayaran</Link>
