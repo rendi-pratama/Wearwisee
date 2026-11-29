@@ -1,0 +1,166 @@
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import bcrypt from "bcryptjs";
+
+/* ---------- Tipe baris tabel ---------- */
+
+export type Role = "USER" | "ADMIN";
+export type TxStatus = "PENDING" | "PAID" | "EXPIRED" | "FAILED";
+
+export type User = {
+  id: number;
+  email: string;
+  name: string;
+  password_hash: string;
+  role: Role;
+  quota: number;
+  created_at: string;
+};
+
+export type Package = {
+  id: number;
+  name: string;
+  quota_amount: number;
+  price: number;
+  is_active: number;
+};
+
+export type Transaction = {
+  id: number;
+  order_id: string;
+  user_id: number;
+  package_id: number;
+  package_name: string;
+  quota_amount: number;
+  amount: number;
+  status: TxStatus;
+  payment_type: string | null;
+  paid_at: string | null;
+  created_at: string;
+};
+
+export type Search = {
+  id: number;
+  user_id: number;
+  query_text: string;
+  activity: string | null;
+  style: string | null;
+  color: string | null;
+  mood: string | null;
+  had_image: number;
+  ai_result: string;
+  created_at: string;
+};
+
+/* ---------- Skema ---------- */
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name          TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
+  quota         INTEGER NOT NULL DEFAULT 3 CHECK (quota >= 0),
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS packages (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  name         TEXT NOT NULL,
+  quota_amount INTEGER NOT NULL CHECK (quota_amount > 0),
+  price        INTEGER NOT NULL CHECK (price > 0),
+  is_active    INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id     TEXT NOT NULL UNIQUE,
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  package_id   INTEGER NOT NULL REFERENCES packages(id),
+  package_name TEXT NOT NULL,
+  quota_amount INTEGER NOT NULL,
+  amount       INTEGER NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'PENDING'
+               CHECK (status IN ('PENDING', 'PAID', 'EXPIRED', 'FAILED')),
+  payment_type TEXT,
+  paid_at      TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS searches (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  query_text TEXT NOT NULL,
+  activity   TEXT,
+  style      TEXT,
+  color      TEXT,
+  mood       TEXT,
+  had_image  INTEGER NOT NULL DEFAULT 0,
+  ai_result  TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
+CREATE INDEX IF NOT EXISTS idx_search_user ON searches(user_id);
+`;
+
+function seed(conn: DatabaseSync) {
+  const pkgCount = conn.prepare("SELECT COUNT(*) AS n FROM packages").get() as { n: number };
+  if (pkgCount.n === 0) {
+    const insert = conn.prepare("INSERT INTO packages (name, quota_amount, price) VALUES (?, ?, ?)");
+    insert.run("Paket Hemat", 15, 15000);
+    insert.run("Paket Gaya", 50, 40000);
+  }
+
+  const admin = conn.prepare("SELECT id FROM users WHERE role = 'ADMIN' LIMIT 1").get();
+  if (!admin) {
+    const email = process.env.ADMIN_EMAIL ?? "admin@wearwise.test";
+    const password = process.env.ADMIN_PASSWORD ?? "admin12345";
+    conn
+      .prepare("INSERT INTO users (email, name, password_hash, role, quota) VALUES (?, ?, ?, 'ADMIN', 999)")
+      .run(email, "Admin Wearwise", bcrypt.hashSync(password, 10));
+  }
+}
+
+function open(): DatabaseSync {
+  const file = path.join(process.cwd(), "data", "wearwise.db");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const conn = new DatabaseSync(file);
+  conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  conn.exec(SCHEMA);
+  seed(conn);
+  return conn;
+}
+
+// Simpan koneksi di globalThis supaya hot-reload saat development tidak membuka koneksi baru terus.
+const g = globalThis as unknown as { __wearwiseDb?: DatabaseSync };
+export const db: DatabaseSync = g.__wearwiseDb ?? (g.__wearwiseDb = open());
+
+/* ---------- Helper kecil agar query bertipe ---------- */
+
+export function one<T>(sql: string, ...params: SQLInputValue[]): T | undefined {
+  return db.prepare(sql).get(...params) as T | undefined;
+}
+
+export function all<T>(sql: string, ...params: SQLInputValue[]): T[] {
+  return db.prepare(sql).all(...params) as T[];
+}
+
+export function run(sql: string, ...params: SQLInputValue[]) {
+  return db.prepare(sql).run(...params);
+}
+
+/** Jalankan beberapa query sebagai satu kesatuan: semua berhasil, atau semua dibatalkan. */
+export function transaction<T>(fn: () => T): T {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+}
