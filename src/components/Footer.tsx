@@ -40,11 +40,8 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="container-page flex flex-col gap-1 py-6 text-[13px] text-muted sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} Wearwise · Proyek tugas, berjalan di lokal</p>
-          <p>
-            Foto <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline hover:text-ink">Pexels</a> · Rekomendasi Claude
-          </p>
+        <div className="container-page py-6 text-[13px] text-muted">
+          <p>© {new Date().getFullYear()} Wearwise</p>
         </div>
       </div>
     </footer>

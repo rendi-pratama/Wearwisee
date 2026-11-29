@@ -65,7 +65,6 @@ export function ResultView({ result }: { result: SearchResult }) {
                   ))}
                 </ul>
               )}
-              <p className="mt-3 text-[12px] text-muted">Foto {[...new Set(pics.map((p) => p.credit))].join(", ")}</p>
             </article>
           );
         })}

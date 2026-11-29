@@ -9,10 +9,7 @@ export function AuthShell({ title, intro, children }: { title: string; intro: st
         <p className="mt-2 text-[15px] text-sub">{intro}</p>
         <div className="mt-8">{children}</div>
       </div>
-      <figure className="hidden lg:block">
-        <img src={HERO.src} alt={HERO.alt} className="aspect-[4/5] max-h-[640px] w-full object-cover object-top" />
-        <figcaption className="mt-2 text-[12px] text-muted">Foto: Pexels</figcaption>
-      </figure>
+      <img src={HERO.src} alt={HERO.alt} className="hidden aspect-[4/5] max-h-[640px] w-full rounded-[12px] object-cover object-top lg:block" />
     </div>
   );
 }
