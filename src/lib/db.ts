@@ -122,6 +122,15 @@ function seed(conn: DatabaseSync) {
       .prepare("INSERT INTO users (email, name, password_hash, role, quota) VALUES (?, ?, ?, 'ADMIN', 999)")
       .run(email, "Admin Wearwise", bcrypt.hashSync(password, 10));
   }
+
+  // Akun pengguna biasa untuk demo/presentasi (opsional, dari .env). Dibuat sekali bila belum ada.
+  const demoEmail = process.env.DEMO_EMAIL;
+  const demoPassword = process.env.DEMO_PASSWORD;
+  if (demoEmail && demoPassword && !conn.prepare("SELECT id FROM users WHERE email = ?").get(demoEmail)) {
+    conn
+      .prepare("INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)")
+      .run(demoEmail, process.env.DEMO_NAME ?? "Pengguna Demo", bcrypt.hashSync(demoPassword, 10));
+  }
 }
 
 function open(): DatabaseSync {
