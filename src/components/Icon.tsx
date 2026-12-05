@@ -14,6 +14,7 @@ const PATHS = {
   ),
   chevronRight: <path d="m9 6 6 6-6 6" />,
   chevronLeft: <path d="m15 6-6 6 6 6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

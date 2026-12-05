@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { one } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { CATEGORIES, HERO, HERO_RESULT, LOOKS, type Look } from "@/lib/photos";
+import { byId, CATEGORIES, HERO, HERO_RESULT, LOOKS, type Look } from "@/lib/photos";
 import { rupiah } from "@/lib/format";
 import { Icon } from "@/components/Icon";
 import { PaletteStrip } from "@/components/PaletteStrip";
+import { Parallax } from "@/components/Parallax";
+import { HowItWorks } from "@/components/HowItWorks";
 
 function LookCard({ look }: { look: Look }) {
   return (
     <Link href={`/cari?q=${encodeURIComponent(look.q)}`} className="group mb-8 block break-inside-avoid">
-      <img src={look.photo.src} alt={look.photo.alt} loading="lazy" className="w-full rounded-[8px] bg-mist object-cover" />
+      <img src={look.photo.src} alt={look.photo.alt} loading="lazy" className="w-full rounded-[8px] bg-mist object-cover transition-opacity duration-150 group-hover:opacity-90" />
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-[15px] font-medium transition-colors group-hover:text-soga">{look.judul}</p>
         <PaletteStrip colors={look.palet} size={10} />
@@ -21,9 +23,26 @@ function LookCard({ look }: { look: Look }) {
   );
 }
 
+/** Contoh untuk bagian "Cara kerja": foto yang belum dipakai di bagian lain halaman depan. */
+const STEP_PHOTOS = [byId(40529589), byId(27642612), byId(7164499)] as const;
+const STEP_RESULT = {
+  photo: STEP_PHOTOS[2],
+  judul: "Rajut hitam & celana putih",
+  rows: [
+    ["Atasan", "Rajut tipis hitam"],
+    ["Bawahan", "Celana bahan putih"],
+    ["Alas kaki", "Loafers cokelat tua"],
+  ] as [string, string][],
+  palet: ["#1C1C1C", "#F7F5F0", "#7A4E32"],
+};
+
+/* Kecepatan parallax tiap kolom lookbook, agar grid terasa bergelombang saat di-scroll. */
+const COLUMN_SPEEDS = [0, 0.12, 0.04];
+
 export default async function HomePage() {
   const user = await getCurrentUser();
   const cheapest = one<{ price: number }>("SELECT MIN(price) AS price FROM packages WHERE is_active = 1");
+  const columns = COLUMN_SPEEDS.map((_, c) => LOOKS.filter((__, i) => i % COLUMN_SPEEDS.length === c));
 
   return (
     <>
@@ -53,23 +72,30 @@ export default async function HomePage() {
         </div>
 
         <figure className="relative mx-auto w-full max-w-[520px] lg:mr-0">
-          <img src={HERO.src} alt={HERO.alt} className="aspect-[4/5] w-full rounded-[12px] bg-mist object-cover object-top" />
-          {/* Momen: contoh hasil yang benar-benar dihasilkan Wearwise */}
-          <figcaption className="absolute inset-x-4 bottom-4 rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)] sm:inset-x-auto sm:-left-12 sm:bottom-8 sm:w-[320px]">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[13px] text-muted">Contoh hasil · {HERO_RESULT.acara}</span>
-              <PaletteStrip colors={HERO_RESULT.palet} />
-            </div>
-            <p className="mt-2 text-[16px] font-medium leading-6">{HERO_RESULT.judul}</p>
-            <dl className="mt-3 border-t border-line text-[13px]">
-              {HERO_RESULT.rows.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[72px_1fr] gap-3 border-b border-line py-2 last:border-b-0">
-                  <dt className="text-muted">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </figcaption>
+          {/* Parallax: foto bergerak lebih lambat di dalam bingkainya */}
+          <div className="overflow-hidden rounded-[12px] bg-mist">
+            <Parallax speed={0.12}>
+              <img src={HERO.src} alt={HERO.alt} className="aspect-[4/5] w-full scale-[1.15] object-cover object-top" />
+            </Parallax>
+          </div>
+          {/* Kartu contoh hasil bergerak sedikit lebih cepat, terasa melayang di atas foto */}
+          <Parallax speed={-0.08} className="absolute inset-x-4 bottom-4 sm:inset-x-auto sm:-left-12 sm:bottom-8 sm:w-[320px]">
+            <figcaption className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] text-muted">Contoh hasil · {HERO_RESULT.acara}</span>
+                <PaletteStrip colors={HERO_RESULT.palet} />
+              </div>
+              <p className="mt-2 text-[16px] font-medium leading-6">{HERO_RESULT.judul}</p>
+              <dl className="mt-3 border-t border-line text-[13px]">
+                {HERO_RESULT.rows.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[72px_1fr] gap-3 border-b border-line py-2 last:border-b-0">
+                    <dt className="text-muted">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </figcaption>
+          </Parallax>
         </figure>
       </section>
 
@@ -83,7 +109,7 @@ export default async function HomePage() {
           {CATEGORIES.map((c) => (
             <li key={c.slug}>
               <Link href={`/cari?q=${encodeURIComponent(c.prompt)}&activity=${encodeURIComponent(c.name)}`} className="group block">
-                <img src={c.photo.src} alt={c.photo.alt} loading="lazy" className="aspect-[3/4] w-full rounded-[8px] bg-mist object-cover" />
+                <img src={c.photo.src} alt={c.photo.alt} loading="lazy" className="aspect-[3/4] w-full rounded-[8px] bg-mist object-cover transition-opacity duration-150 group-hover:opacity-90" />
                 <p className="mt-3 text-[15px] font-medium transition-colors group-hover:text-soga">{c.name}</p>
                 <p className="mt-1 text-[13px] leading-5 text-muted">{c.blurb}</p>
               </Link>
@@ -92,16 +118,39 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Lookbook */}
+      {/* Cara kerja: kolom kiri pinned, panel kanan lewat satu per satu */}
+      <HowItWorks photos={[STEP_PHOTOS[0], STEP_PHOTOS[1], STEP_PHOTOS[2]]} result={STEP_RESULT} />
+
+      {/* Lookbook: judul pinned di kiri, kolom foto ber-parallax di kanan */}
       <section className="container-page pt-24">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="heading text-[28px] sm:text-[32px]">Lookbook</h2>
-          <p className="hidden text-[14px] text-muted sm:block">Pilih satu tampilan untuk mencari yang mirip</p>
-        </div>
-        <div className="mt-8 columns-2 gap-4 md:columns-3 lg:columns-4 lg:gap-6">
-          {LOOKS.map((l) => (
-            <LookCard key={l.judul} look={l} />
-          ))}
+        <div className="grid gap-8 lg:grid-cols-[260px_1fr] lg:gap-16">
+          <div className="lg:sticky lg:top-[140px] lg:h-fit">
+            <h2 className="heading text-[28px] sm:text-[36px]">Lookbook</h2>
+            <p className="mt-2 max-w-xs text-[15px] leading-6 text-sub">
+              Dua belas tampilan untuk berbagai acara. Pilih satu untuk mencari yang mirip
+            </p>
+            <Link href="/cari" className="btn btn-secondary mt-6 hidden lg:inline-flex">Cari bebas</Link>
+          </div>
+
+          {/* Desktop: 3 kolom dengan kecepatan berbeda */}
+          <div className="hidden grid-cols-3 gap-6 lg:grid">
+            {columns.map((col, c) => (
+              <div key={c} className={c === 1 ? "pt-16" : ""}>
+                <Parallax speed={COLUMN_SPEEDS[c]}>
+                  {col.map((l) => (
+                    <LookCard key={l.judul} look={l} />
+                  ))}
+                </Parallax>
+              </div>
+            ))}
+          </div>
+
+          {/* HP & tablet: masonry biasa tanpa parallax */}
+          <div className="columns-2 gap-4 md:columns-3 lg:hidden">
+            {LOOKS.map((l) => (
+              <LookCard key={l.judul} look={l} />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -109,9 +158,9 @@ export default async function HomePage() {
       <section className="container-page pt-16">
         <ul className="grid divide-y divide-line rounded-[12px] border border-line bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
           <li className="p-6">
-            <p className="text-[15px] font-medium">Cerita satu kalimat</p>
+            <p className="text-[15px] font-medium">Inspirasi, bukan toko</p>
             <p className="mt-1 text-[14px] leading-[22px] text-sub">
-              Sebut acara, gaya, warna, atau unggah foto referensi. Wearwise tidak mengedit fotomu dan tidak menjual pakaian
+              Wearwise mencarikan ide berpakaian. Tidak menjual pakaian dan tidak mengubah fotomu
             </p>
           </li>
           <li className="p-6">

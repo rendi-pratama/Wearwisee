@@ -3,12 +3,20 @@ import type { Photo } from "@/lib/photos";
 import { Icon } from "./Icon";
 import { PaletteStrip } from "./PaletteStrip";
 
-/** `mode` dicatat sejak versi ini; pencarian lama tidak memilikinya. */
-export type SearchResult = { rec: Recommendation; photos: Photo[][]; mode?: "contoh" | "claude" };
+/** `mode` dan `gallery` dicatat sejak versi ini; pencarian lama tidak memilikinya. */
+export type SearchResult = { rec: Recommendation; photos: Photo[][]; gallery?: Photo[]; mode?: "contoh" | "claude" };
+
+function PhotoLink({ p, className }: { p: Photo; className: string }) {
+  return (
+    <a href={p.page} target="_blank" rel="noreferrer" title={p.alt} className="block overflow-hidden bg-mist transition-opacity duration-150 hover:opacity-90">
+      <img src={p.src} alt={p.alt} loading="lazy" className={`w-full object-cover ${className}`} />
+    </a>
+  );
+}
 
 /** Tampilan hasil rekomendasi bergaya lookbook. Dipakai di halaman Cari dan Riwayat. */
 export function ResultView({ result }: { result: SearchResult }) {
-  const { rec, photos, mode } = result;
+  const { rec, photos, gallery, mode } = result;
   return (
     <div>
       <div className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-end md:justify-between">
@@ -31,16 +39,21 @@ export function ResultView({ result }: { result: SearchResult }) {
 
       <div className="mt-8 grid gap-x-6 gap-y-12 md:grid-cols-3">
         {rec.outfits.map((o, i) => {
-          const pics = (photos[i] ?? []).slice(0, 2);
+          const [main, ...rest] = photos[i] ?? [];
           return (
             <article key={o.judul + i}>
-              <div className="grid grid-cols-2 gap-1 overflow-hidden rounded-[8px]">
-                {pics.map((p, j) => (
-                  <a key={p.src + j} href={p.page} target="_blank" rel="noreferrer" className="block bg-mist transition-opacity hover:opacity-90" title={`Foto: ${p.credit}`}>
-                    <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />
-                  </a>
-                ))}
-              </div>
+              {main && (
+                <div className="overflow-hidden rounded-[8px]">
+                  <PhotoLink p={main} className="aspect-[4/5]" />
+                  {rest.length > 0 && (
+                    <div className="mt-1 grid grid-cols-3 gap-1">
+                      {rest.slice(0, 3).map((p) => (
+                        <PhotoLink key={p.src} p={p} className="aspect-square" />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
               <h3 className="mt-4 text-[17px] font-medium leading-6">
                 <span className="text-muted tabular-nums">{i + 1}. </span>
                 {o.judul}
@@ -81,6 +94,27 @@ export function ResultView({ result }: { result: SearchResult }) {
           ))}
         </ul>
       </div>
+
+      {gallery && gallery.length > 0 && (
+        <section className="mt-12">
+          <h3 className="heading text-[22px]">Inspirasi lain</h3>
+          <p className="mt-1 text-[14px] text-sub">Foto dengan suasana serupa untuk referensi tambahan</p>
+          <div className="mt-6 columns-2 gap-3 md:columns-4">
+            {gallery.map((p) => (
+              <a
+                key={p.src}
+                href={p.page}
+                target="_blank"
+                rel="noreferrer"
+                title={p.alt}
+                className="mb-3 block break-inside-avoid overflow-hidden rounded-[8px] bg-mist transition-opacity duration-150 hover:opacity-90"
+              >
+                <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

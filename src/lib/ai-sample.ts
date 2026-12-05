@@ -1,4 +1,5 @@
 import type { FinderInput, Recommendation } from "./ai";
+import { COLORS } from "./options";
 
 /*
  * Jawaban contoh untuk AI_MODE=contoh.
@@ -184,6 +185,15 @@ function pickTemplate(input: FinderInput): Template {
   return TEMPLATES.default;
 }
 
+const MOOD_TIPS: Record<string, string> = {
+  "Percaya diri": "Pilih potongan yang pas badan dan warna gelap di bawah; postur tegap ikut terbantu",
+  Santai: "Utamakan bahan yang adem dan longgar, lalu rapikan dengan satu aksesori sederhana",
+  Kalem: "Pakai maksimal dua warna netral agar tampilan tenang dan tidak mencolok",
+  Ceria: "Satu warna cerah di atasan sudah cukup; biarkan bawahan tetap netral",
+  Berani: "Mainkan satu item statement, misalnya motif besar atau warna kontras, dan sederhanakan sisanya",
+  Elegan: "Pilih bahan yang jatuh seperti satin atau rayon dan alas kaki yang rapi",
+};
+
 export function sampleRecommendation(input: FinderInput): Recommendation {
   const t = pickTemplate(input);
   const extra: string[] = [];
@@ -191,14 +201,24 @@ export function sampleRecommendation(input: FinderInput): Recommendation {
   if (input.color) extra.push(`sentuhan warna ${input.color.toLowerCase()}`);
   if (input.mood) extra.push(`suasana ${input.mood.toLowerCase()}`);
 
+  // Warna pilihan pengguna diletakkan paling depan di palet.
+  const chosen = (input.color ?? "")
+    .split(",")
+    .map((c) => COLORS.find((x) => x.name.toLowerCase() === c.trim().toLowerCase()))
+    .filter((c): c is (typeof COLORS)[number] => Boolean(c))
+    .map((c) => ({ nama: c.name, hex: c.hex }));
+  const palette = [...chosen, ...t.palet_warna.filter((p) => !chosen.some((c) => c.nama === p.nama))].slice(0, 5);
+
+  const tips = [...t.tips];
+  if (input.mood && MOOD_TIPS[input.mood]) tips.unshift(MOOD_TIPS[input.mood]);
+  if (input.image) tips.push("Foto referensimu diterima. Di mode Claude, foto ini ikut dianalisis");
+
   return {
     ringkasan:
       `Untuk "${input.query}", kombinasi di bawah ini menyeimbangkan kenyamanan dan penampilan` +
       (extra.length ? ` dengan ${extra.join(", ")}.` : "."),
-    palet_warna: t.palet_warna,
+    palet_warna: palette,
     outfits: t.outfits,
-    tips: input.image
-      ? [...t.tips, "Foto referensimu diterima. Di mode Claude, foto ini ikut dianalisis."]
-      : t.tips,
+    tips,
   };
 }
