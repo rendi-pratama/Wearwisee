@@ -72,6 +72,9 @@ export async function Navbar() {
             </li>
           ))}
           <li className="ml-auto shrink-0">
+            <Link href="/tryon" className="font-medium text-ink transition-colors hover:text-soga">Coba pakai</Link>
+          </li>
+          <li className="shrink-0">
             <Link href="/kuota" className="font-medium text-soga hover:underline">Beli kuota</Link>
           </li>
         </ul>

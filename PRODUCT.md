@@ -18,7 +18,7 @@ Wearwise adalah "mesin pencari khusus fashion" berbasis AI. Pengguna menceritaka
 
 ## Positioning
 
-Wearwise mencarikan inspirasi dari cerita pengguna; ia tidak mengganti pakaian di foto pengguna (bukan virtual try-on) dan tidak menjual pakaian.
+Wearwise mencarikan inspirasi dari cerita pengguna dan tidak menjual pakaian. Atas permintaan klien, ada fitur tambahan "Coba pakai" (virtual try-on via Perfect Corp / YouCam API) untuk melihat outfit hasil rekomendasi di foto pengguna; foto pengguna dihapus otomatis setelah 24 jam.
 
 ## Operating Context
 

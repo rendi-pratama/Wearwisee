@@ -40,6 +40,23 @@ export type Transaction = {
   created_at: string;
 };
 
+export type Tryon = {
+  id: number;
+  user_id: number;
+  judul: string;
+  /** URL asli foto outfit (dikirim ke API try-on). */
+  ref_url: string;
+  /** URL foto outfit untuk ditampilkan di halaman (lewat optimizer). */
+  ref_display: string;
+  mode: "contoh" | "perfectcorp";
+  status: "PENDING" | "DONE" | "FAILED";
+  task_id: string | null;
+  error: string | null;
+  cost: number;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Search = {
   id: number;
   user_id: number;
@@ -104,6 +121,22 @@ CREATE TABLE IF NOT EXISTS searches (
 
 CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_search_user ON searches(user_id);
+
+CREATE TABLE IF NOT EXISTS tryons (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  judul       TEXT NOT NULL,
+  ref_url     TEXT NOT NULL,
+  ref_display TEXT NOT NULL,
+  mode        TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'DONE', 'FAILED')),
+  task_id     TEXT,
+  error       TEXT,
+  cost        INTEGER NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_tryon_user ON tryons(user_id);
 `;
 
 function seed(conn: DatabaseSync) {

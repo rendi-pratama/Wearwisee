@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      // Foto referensi pakaian bisa sampai 5 MB, batas bawaan hanya 1 MB.
-      bodySizeLimit: "6mb",
+      // Foto referensi (5 MB) dan foto try-on (10 MB) melebihi batas bawaan 1 MB.
+      bodySizeLimit: "11mb",
     },
   },
   turbopack: {

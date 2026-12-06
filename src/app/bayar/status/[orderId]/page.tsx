@@ -5,7 +5,7 @@ import { rupiah, STATUS_LABEL, tanggal } from "@/lib/format";
 import { paymentMode, syncWithMidtrans } from "@/lib/payment";
 import { requireUser } from "@/lib/session";
 import { Icon, type IconName } from "@/components/Icon";
-import { AutoRefresh } from "./AutoRefresh";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export const metadata = { title: "Status Pembayaran — Wearwise" };
 

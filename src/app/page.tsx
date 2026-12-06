@@ -158,9 +158,10 @@ export default async function HomePage() {
       <section className="container-page pt-16">
         <ul className="grid divide-y divide-line rounded-[12px] border border-line bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
           <li className="p-6">
-            <p className="text-[15px] font-medium">Inspirasi, bukan toko</p>
+            <p className="text-[15px] font-medium">Coba pakai di fotomu</p>
             <p className="mt-1 text-[14px] leading-[22px] text-sub">
-              Wearwise mencarikan ide berpakaian. Tidak menjual pakaian dan tidak mengubah fotomu
+              Lihat outfit pilihan di fotomu sendiri. Foto yang diunggah dihapus otomatis setelah 24 jam.{" "}
+              <Link href="/tryon" className="link">Coba sekarang</Link>
             </p>
           </li>
           <li className="p-6">

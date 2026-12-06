@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Recommendation } from "@/lib/ai";
 import type { Photo } from "@/lib/photos";
 import { Icon } from "./Icon";
@@ -77,6 +78,15 @@ export function ResultView({ result }: { result: SearchResult }) {
                     <li key={a} className="chip">{a}</li>
                   ))}
                 </ul>
+              )}
+              {main && (
+                <Link
+                  href={`/tryon?ref=${encodeURIComponent(main.src)}&judul=${encodeURIComponent(o.judul)}`}
+                  className="btn btn-secondary mt-4 w-full"
+                >
+                  <Icon name="user" size={16} />
+                  Coba pakai di fotoku
+                </Link>
               )}
             </article>
           );

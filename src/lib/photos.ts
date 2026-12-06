@@ -9,6 +9,12 @@ export function optimized(url: string, w: 640 | 750 | 828 | 1080 | 1200 = 828): 
   return `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75`;
 }
 
+/** Kebalikan dari optimized(): ambil URL asli Pexels dari URL /_next/image. */
+export function originalUrl(src: string): string {
+  if (!src.startsWith("/_next/image")) return src;
+  return new URL(src, "http://localhost").searchParams.get("url") ?? src;
+}
+
 const px = (id: number, w: number) =>
   optimized(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`, w > 1000 ? 1200 : 828);
 

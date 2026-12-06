@@ -30,7 +30,7 @@ export default async function CariPage({ searchParams }: { searchParams: SP }) {
 
       <h1 className="heading mt-6 text-[32px] leading-[1.15] sm:text-[36px]">Cari outfit</h1>
       <p className="mt-2 max-w-2xl text-[15px] leading-[24px] text-sub">
-        Semakin detail ceritamu, semakin pas rekomendasinya. Wearwise mencarikan inspirasi, bukan mengedit fotomu
+        Semakin detail ceritamu, semakin pas rekomendasinya. Suka satu outfit? Coba pakai langsung di fotomu
       </p>
 
       <div className="mt-8">
