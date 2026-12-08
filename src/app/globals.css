@@ -2,12 +2,12 @@
 
 /*
  * Wearwise: lemari pakaian dan kain.
- * Latar putih susu polos, tinta cokelat tua, satu aksen soga batik.
+ * Latar putih polos, kartu krem tipis, tinta cokelat tua, satu aksen soga batik.
  * Arah desain disusun dengan bantuan skill unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0.
  */
 :root {
-  --paper: #fdfbf6; /* latar halaman: putih susu polos */
-  --card: #fdfbf6; /* kartu: sama dengan latar, dibedakan garis rambut saja */
+  --paper: #ffffff; /* latar halaman: putih polos */
+  --card: #fbf9f5; /* kartu: krem tipis di atas latar putih */
   --mist: #f1ece4; /* permukaan naik: input, baris aktif */
   --line: rgba(31, 27, 22, 0.1); /* garis rambut */
   --ink: #1f1b16; /* teks utama */
