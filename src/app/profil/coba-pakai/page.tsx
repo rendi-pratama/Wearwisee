@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/session";
 import { filePath } from "@/lib/tryon";
 import { Empty, FilterLinks } from "@/components/dash";
 import { TRYON_STATUS } from "../status";
+import { Meta } from "@/components/Meta";
 
 export const metadata = { title: "Riwayat coba pakai — Wearwise" };
 
@@ -75,7 +76,7 @@ export default async function CobaPakaiSaya({ searchParams }: { searchParams: SP
                   <span className={`badge absolute left-2 top-2 bg-card ${TRYON_STATUS[t.status].text}`}>{TRYON_STATUS[t.status].label}</span>
                 </div>
                 <p className="mt-2 truncate text-[14px] group-hover:text-soga">{t.judul}</p>
-                <p className="text-[13px] text-muted">{tanggal(t.created_at)} · {t.cost} kuota</p>
+                <Meta className="text-[13px] text-muted" items={[tanggal(t.created_at), `${t.cost} kuota`]} />
               </Link>
             </li>
           ))}

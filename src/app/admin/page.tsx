@@ -4,6 +4,7 @@ import { rupiah, STATUS_LABEL, tanggal } from "@/lib/format";
 import { detectActivity } from "@/lib/options";
 import { Icon } from "@/components/Icon";
 import { Delta, RankList, SectionHead } from "@/components/dash";
+import { Meta } from "@/components/Meta";
 
 export const metadata = { title: "Admin — Wearwise" };
 
@@ -101,7 +102,7 @@ export default async function AdminHome() {
           ))}
         </dl>
         <p className="mt-3 text-[13px] text-muted tabular-nums">
-          Total sejak awal: {rupiah(totals.revenue)} pendapatan · {totals.users} pengguna · {totals.quota.toLocaleString("id-ID")} kuota belum terpakai
+          Sejak awal: pendapatan {rupiah(totals.revenue)}, {totals.users} pengguna, {totals.quota.toLocaleString("id-ID")} kuota belum terpakai
         </p>
       </div>
 
@@ -164,9 +165,9 @@ export default async function AdminHome() {
                 <li key={l.id} className="py-3 text-[14px]">
                   <p>
                     {l.action}
-                    {l.target && <span className="text-sub"> · {l.target}</span>}
+                    {l.target && <span className="ml-2 text-sub">{l.target}</span>}
                   </p>
-                  <p className="mt-1 text-[12px] text-muted">{l.admin_name} · {tanggal(l.created_at)}</p>
+                  <Meta className="mt-1 text-[12px] text-muted" items={[l.admin_name, tanggal(l.created_at)]} />
                 </li>
               ))}
             </ul>

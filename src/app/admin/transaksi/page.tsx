@@ -61,7 +61,7 @@ export default async function AdminTransactions({ searchParams }: { searchParams
           }))}
         />
         <p className="text-[14px] text-sub tabular-nums">
-          {sum.n} transaksi · lunas <span className="font-medium text-ink">{rupiah(sum.paid)}</span>
+          {sum.n} transaksi, lunas <span className="font-medium text-ink">{rupiah(sum.paid)}</span>
         </p>
       </div>
 
@@ -86,7 +86,7 @@ export default async function AdminTransactions({ searchParams }: { searchParams
                 <td className="px-3 py-3">
                   <Link href={`/admin/pengguna/${t.user_id}`} className="hover:underline">{t.email}</Link>
                 </td>
-                <td className="px-3 py-3">{t.package_name} <span className="text-muted">· {t.quota_amount} kuota</span></td>
+                <td className="px-3 py-3">{t.package_name} <span className="ml-1 text-muted">{t.quota_amount} kuota</span></td>
                 <td className="px-3 py-3 text-right tabular-nums">{rupiah(t.amount)}</td>
                 <td className="px-3 py-3 text-[13px] text-muted">{t.payment_type ?? "-"}</td>
                 <td className="px-3 py-3">

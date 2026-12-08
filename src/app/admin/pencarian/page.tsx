@@ -3,6 +3,7 @@ import { all, one } from "@/lib/db";
 import { tanggal } from "@/lib/format";
 import { detectActivity } from "@/lib/options";
 import { Empty, RankList, SectionHead } from "@/components/dash";
+import { Meta } from "@/components/Meta";
 
 export const metadata = { title: "Pencarian — Admin Wearwise" };
 
@@ -75,9 +76,10 @@ export default async function AdminSearches({ searchParams }: { searchParams: Pr
             <input id="q" name="q" defaultValue={q} placeholder="Cari kata, nama, atau email" className="field !h-10 !py-0 sm:!w-72" />
             <button className="btn btn-secondary !h-10">Cari</button>
           </form>
-          <p className="text-[14px] text-sub tabular-nums">
-            {stats.total} pencarian · {stats.today ?? 0} hari ini · {stats.withImage ?? 0} dengan foto referensi
-          </p>
+          <Meta
+            className="text-[14px] text-sub tabular-nums"
+            items={[`${stats.total} pencarian`, `${stats.today ?? 0} hari ini`, `${stats.withImage ?? 0} dengan foto referensi`]}
+          />
         </div>
 
         <div className="overflow-hidden rounded-[12px] border border-line bg-card">
@@ -88,10 +90,14 @@ export default async function AdminSearches({ searchParams }: { searchParams: Pr
                 <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-[14px]">
                   <div className="min-w-0 flex-1">
                     <Link href={`/riwayat/${s.id}`} className="font-medium hover:underline">“{s.query_text}”</Link>
-                    <p className="mt-1 text-[12px] text-muted">
-                      <Link href={`/admin/pengguna/${s.user_id}`} className="hover:text-ink hover:underline">{s.name}</Link> · {tanggal(s.created_at)}
-                      {s.had_image === 1 && " · dengan foto referensi"}
-                    </p>
+                    <Meta
+                      className="mt-1 text-[12px] text-muted"
+                      items={[
+                        <Link key="u" href={`/admin/pengguna/${s.user_id}`} className="hover:text-ink hover:underline">{s.name}</Link>,
+                        tanggal(s.created_at),
+                        s.had_image === 1 && "dengan foto referensi",
+                      ]}
+                    />
                   </div>
                   {tags.length > 0 && (
                     <div className="flex flex-wrap gap-1">

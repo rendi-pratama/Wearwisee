@@ -27,7 +27,7 @@ export function ResultView({ result }: { result: SearchResult }) {
         </div>
         <div className="shrink-0">
           <PaletteStrip colors={rec.palet_warna.map((w) => w.hex)} size={20} label={`Palet warna: ${rec.palet_warna.map((w) => w.nama).join(", ")}`} />
-          <p className="mt-2 text-[12px] text-muted">{rec.palet_warna.map((w) => w.nama).join(" · ")}</p>
+          <p className="mt-2 text-[12px] text-muted">{rec.palet_warna.map((w) => w.nama).join(", ")}</p>
         </div>
       </div>
 

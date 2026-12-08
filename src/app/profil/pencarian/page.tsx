@@ -3,6 +3,7 @@ import { all, one, type Search } from "@/lib/db";
 import { tanggal } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import { Icon } from "@/components/Icon";
+import { Meta } from "@/components/Meta";
 import { ConfirmButton } from "@/components/FormBits";
 import { Empty, FilterLinks } from "@/components/dash";
 import { deleteSearchAction } from "../actions";
@@ -89,11 +90,10 @@ export default async function PencarianSaya({ searchParams }: { searchParams: SP
               <li key={s.id} className="flex items-center gap-4 px-5 py-3">
                 <Link href={`/riwayat/${s.id}`} className="group min-w-0 flex-1">
                   <p className="truncate text-[15px] group-hover:text-soga">{s.query_text}</p>
-                  <p className="mt-0.5 text-[13px] text-muted">
-                    {tanggal(s.created_at)}
-                    {[s.activity, s.style, s.mood].filter(Boolean).map((t) => ` · ${t}`).join("")}
-                    {s.had_image ? " · dengan foto" : ""}
-                  </p>
+                  <Meta
+                    className="mt-1 text-[13px] text-muted"
+                    items={[tanggal(s.created_at), s.activity, s.style, s.mood, s.had_image ? "dengan foto" : null]}
+                  />
                 </Link>
                 <Link href={`/cari?q=${encodeURIComponent(s.query_text)}`} className="hidden text-[13px] text-sub hover:text-ink sm:inline">
                   Cari lagi
@@ -113,7 +113,7 @@ export default async function PencarianSaya({ searchParams }: { searchParams: SP
       {pages > 1 && (
         <nav className="flex items-center justify-between text-[14px]" aria-label="Halaman">
           <span className="text-muted tabular-nums">
-            Halaman {page} dari {pages} · {total} pencarian
+            Halaman {page} dari {pages}, {total} pencarian
           </span>
           <div className="flex gap-2">
             {page > 1 && <Link href={href({ hal: page - 1 })} className="btn btn-secondary !h-8">Sebelumnya</Link>}

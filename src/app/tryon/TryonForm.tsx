@@ -79,11 +79,11 @@ export function TryonForm({ refSrc, judul, cost, quota }: { refSrc: string; judu
       )}
 
       <SubmitButton className="mt-5 w-full" pendingText="Mengirim foto…">
-        Coba pakai · {cost} kuota
+        Coba pakai ({cost} kuota)
       </SubmitButton>
       <p className="mt-2 text-center text-[13px] text-muted">
         Sisa kuotamu {quota}
-        {!enough && " · kuota tidak cukup"}
+        {!enough && ", tidak cukup"}
       </p>
     </form>
   );

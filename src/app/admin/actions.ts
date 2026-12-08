@@ -63,7 +63,7 @@ export async function adjustQuotaAction(_prev: ActionState, formData: FormData):
   logAdmin(admin, "Ubah kuota", {
     target: u.email,
     userId,
-    detail: `${label} (${u.quota} → ${after})${note ? ` · ${note}` : ""}`,
+    detail: `${label} (${u.quota} → ${after})${note ? `, catatan: ${note}` : ""}`,
   });
   refreshUser(userId);
   return { ok: `Kuota sekarang ${after}` };
@@ -141,7 +141,7 @@ export async function markPaidAction(formData: FormData) {
     logAdmin(admin, "Tandai lunas manual", {
       target: orderId,
       userId: tx.user_id,
-      detail: `${tx.email} · ${rupiah(tx.amount)} · +${tx.quota_amount} kuota`,
+      detail: `${tx.email}, ${rupiah(tx.amount)}, +${tx.quota_amount} kuota`,
     });
   }
   revalidatePath("/admin", "layout");
@@ -184,7 +184,7 @@ export async function updatePackageAction(formData: FormData) {
   );
   logAdmin(admin, "Ubah paket", {
     target: data.name,
-    detail: `${data.quota_amount} kuota · ${rupiah(data.price)} · ${data.is_active ? "dijual" : "tidak dijual"}`,
+    detail: `${data.quota_amount} kuota, ${rupiah(data.price)}, ${data.is_active ? "dijual" : "tidak dijual"}`,
   });
   revalidatePath("/", "layout");
 }
@@ -193,7 +193,7 @@ export async function createPackageAction(formData: FormData) {
   const admin = await requireAdmin();
   const data = PackageSchema.parse({ ...Object.fromEntries(formData), is_active: "on" });
   run("INSERT INTO packages (name, quota_amount, price) VALUES (?, ?, ?)", data.name, data.quota_amount, data.price);
-  logAdmin(admin, "Tambah paket", { target: data.name, detail: `${data.quota_amount} kuota · ${rupiah(data.price)}` });
+  logAdmin(admin, "Tambah paket", { target: data.name, detail: `${data.quota_amount} kuota, ${rupiah(data.price)}` });
   revalidatePath("/", "layout");
 }
 
@@ -232,7 +232,7 @@ export async function saveSettingsAction(_prev: ActionState, formData: FormData)
   setSetting("tryon_cost", s.tryon_cost);
   setSetting("announcement", s.announcement);
   logAdmin(admin, "Ubah pengaturan", {
-    detail: `kuota gratis ${s.free_quota} · coba pakai ${s.tryon_cost} kuota · pengumuman ${s.announcement ? `"${s.announcement}"` : "kosong"}`,
+    detail: `kuota gratis ${s.free_quota}, coba pakai ${s.tryon_cost} kuota, pengumuman ${s.announcement ? `"${s.announcement}"` : "kosong"}`,
   });
   revalidatePath("/", "layout");
   return { ok: "Pengaturan disimpan" };

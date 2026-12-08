@@ -46,7 +46,7 @@ export default async function AdminSettings() {
                   <p>{s.name}</p>
                   <p className="text-[13px] text-muted">
                     {s.value}
-                    {!s.key && " · API key belum diisi"}
+                    {!s.key && ", API key belum diisi"}
                   </p>
                 </div>
                 <code className="text-[12px] text-muted">{s.env}</code>

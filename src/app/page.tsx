@@ -18,7 +18,7 @@ function LookCard({ look }: { look: Look }) {
         <PaletteStrip colors={look.palet} size={10} />
       </div>
       <p className="mt-1 text-[13px] leading-5 text-muted">
-        {look.acara} · {look.atasan}, {look.bawahan.toLowerCase()}
+        <span className="text-sub">{look.acara}</span> {look.atasan}, {look.bawahan.toLowerCase()}
       </p>
     </Link>
   );
@@ -83,7 +83,7 @@ export default async function HomePage() {
           <Parallax speed={-0.08} className="absolute inset-x-4 bottom-4 sm:inset-x-auto sm:-left-12 sm:bottom-8 sm:w-[320px]">
             <figcaption className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] text-muted">Contoh hasil · {HERO_RESULT.acara}</span>
+                <span className="text-[13px] text-muted">Contoh hasil untuk {HERO_RESULT.acara.toLowerCase()}</span>
                 <PaletteStrip colors={HERO_RESULT.palet} />
               </div>
               <p className="mt-2 text-[16px] font-medium leading-6">{HERO_RESULT.judul}</p>

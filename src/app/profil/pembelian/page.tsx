@@ -70,7 +70,7 @@ export default async function PembelianSaya({ searchParams }: { searchParams: SP
               {rows.map((t) => (
                 <tr key={t.id}>
                   <td className="px-5 py-3">
-                    <p>{t.package_name} · {t.quota_amount} kuota</p>
+                    <p>{t.package_name}, {t.quota_amount} kuota</p>
                     <p className="font-mono text-[12px] text-muted">{t.order_id}</p>
                   </td>
                   <td className="px-5 py-3 text-sub">

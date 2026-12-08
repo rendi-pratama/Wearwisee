@@ -3,6 +3,7 @@ import { all, one, type Tryon } from "@/lib/db";
 import { tanggal } from "@/lib/format";
 import { tryonCost, tryonMode } from "@/lib/tryon";
 import { Empty, FilterLinks } from "@/components/dash";
+import { Meta } from "@/components/Meta";
 
 export const metadata = { title: "Coba Pakai — Admin Wearwise" };
 
@@ -44,9 +45,15 @@ export default async function AdminTryons({ searchParams }: { searchParams: Prom
             })),
           ]}
         />
-        <p className="text-[14px] text-sub tabular-nums">
-          Berhasil {rate}% · {used} kuota terpakai · mode {tryonMode() === "perfectcorp" ? "Perfect Corp" : "contoh"} · {tryonCost()} kuota per coba
-        </p>
+        <Meta
+          className="text-[14px] text-sub tabular-nums"
+          items={[
+            `Berhasil ${rate}%`,
+            `${used} kuota terpakai`,
+            `Mode ${tryonMode() === "perfectcorp" ? "Perfect Corp" : "contoh"}`,
+            `${tryonCost()} kuota per coba`,
+          ]}
+        />
       </div>
       <p className="text-[13px] text-muted">Coba pakai yang gagal otomatis mengembalikan kuota pengguna. Foto asli pengguna dihapus otomatis setelah 24 jam</p>
 
@@ -66,9 +73,10 @@ export default async function AdminTryons({ searchParams }: { searchParams: Prom
                 </div>
                 <p className="mt-2 truncate text-[14px] group-hover:underline">{t.judul}</p>
               </Link>
-              <p className="mt-1 truncate text-[12px] text-muted">
-                <Link href={`/admin/pengguna/${t.user_id}`} className="hover:text-ink hover:underline">{t.name}</Link> · {tanggal(t.created_at)}
-              </p>
+              <Meta
+                className="mt-1 text-[12px] text-muted"
+                items={[<Link key="u" href={`/admin/pengguna/${t.user_id}`} className="hover:text-ink hover:underline">{t.name}</Link>, tanggal(t.created_at)]}
+              />
               {t.status === "FAILED" && t.error && <p className="mt-1 line-clamp-2 text-[12px] text-sale">{t.error}</p>}
             </li>
           ))}

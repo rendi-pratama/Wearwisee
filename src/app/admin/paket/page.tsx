@@ -3,6 +3,7 @@ import { rupiah } from "@/lib/format";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createPackageAction, deletePackageAction, updatePackageAction } from "../actions";
 import { ConfirmButton } from "../forms";
+import { Meta } from "@/components/Meta";
 
 export const metadata = { title: "Paket & Harga — Admin Wearwise" };
 
@@ -46,9 +47,10 @@ export default async function AdminPackages() {
               {p.name}
               {p.is_active === 0 && <span className="badge ml-2 bg-mist text-muted">tidak dijual</span>}
             </p>
-            <p className="text-[13px] text-muted tabular-nums">
-              {rupiah(Math.round(p.price / p.quota_amount))} per kuota · terjual {p.sold}× · {rupiah(p.revenue)}
-            </p>
+            <Meta
+              className="text-[13px] text-muted tabular-nums"
+              items={[`${rupiah(Math.round(p.price / p.quota_amount))} per kuota`, `terjual ${p.sold}×`, `pendapatan ${rupiah(p.revenue)}`]}
+            />
           </div>
           <form action={updatePackageAction} className="grid gap-4 sm:grid-cols-2">
             <input type="hidden" name="id" value={p.id} />

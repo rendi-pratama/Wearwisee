@@ -6,6 +6,7 @@ import { detectActivity } from "@/lib/options";
 import { requireUser } from "@/lib/session";
 import { filePath, tryonCost } from "@/lib/tryon";
 import { Icon } from "@/components/Icon";
+import { Meta } from "@/components/Meta";
 import { RankList, SectionHead } from "@/components/dash";
 import { TRYON_STATUS } from "./status";
 
@@ -72,7 +73,7 @@ export default async function ProfilPage() {
             {pending.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 text-[14px]">
                 <span className="text-sub">
-                  {t.package_name} · {t.quota_amount} kuota · <span className="tabular-nums">{rupiah(t.amount)}</span>
+                  {t.package_name}, {t.quota_amount} kuota, <span className="tabular-nums">{rupiah(t.amount)}</span>
                 </span>
                 <Link href={`/bayar/status/${t.order_id}`} className="link">Lanjutkan pembayaran</Link>
               </li>
@@ -121,11 +122,7 @@ export default async function ProfilPage() {
                     <Link href={`/riwayat/${x.id}`} className="group flex items-center gap-4 py-3">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[15px] group-hover:text-soga">{x.query_text}</p>
-                        <p className="mt-0.5 text-[13px] text-muted">
-                          {tanggal(x.created_at)}
-                          {x.activity ? ` · ${x.activity}` : ""}
-                          {x.had_image ? " · dengan foto" : ""}
-                        </p>
+                        <Meta className="mt-1 text-[13px] text-muted" items={[tanggal(x.created_at), x.activity, x.had_image ? "dengan foto" : null]} />
                       </div>
                       <Icon name="chevronRight" size={16} className="text-muted" />
                     </Link>

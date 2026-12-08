@@ -36,7 +36,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className="text-[14px] font-medium">Pembayaran</h2>
-          <p className="mt-4 text-[14px] leading-[22px] text-sub">{PAYMENTS.join(" · ")}</p>
+          <ul className="mt-4 space-y-2 text-[14px] text-sub">{PAYMENTS.map((p) => <li key={p}>{p}</li>)}</ul>
         </div>
       </div>
       <div className="border-t border-line">

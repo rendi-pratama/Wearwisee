@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { cancelTxAction, markPaidAction, setBlockedAction, setRoleAction } from "../../actions";
 import { ConfirmButton, DeleteUserForm, QuotaForm, ResetPasswordForm } from "../../forms";
 import { SectionHead } from "@/components/dash";
+import { Meta } from "@/components/Meta";
 
 export const metadata = { title: "Kelola Pengguna — Admin Wearwise" };
 
@@ -69,7 +70,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
             {u.is_blocked === 1 && <span className="badge bg-sale/10 text-sale">diblokir</span>}
             {self && <span className="badge bg-mist text-sub">akunmu</span>}
           </div>
-          <p className="mt-1 text-[14px] text-muted">{u.email} · terdaftar {tanggal(u.created_at)}</p>
+          <Meta className="mt-3 text-[14px] text-sub" items={[u.email, `Terdaftar ${tanggal(u.created_at)}`]} />
         </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-3">
           {stats.map((s) => (
@@ -93,8 +94,8 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
                 {txs.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-[14px]">
                     <div className="min-w-0 flex-1">
-                      <p>{t.package_name} · {t.quota_amount} kuota</p>
-                      <p className="text-[12px] text-muted tabular-nums">{t.order_id} · {tanggal(t.paid_at ?? t.created_at)}{t.payment_type ? ` · ${t.payment_type}` : ""}</p>
+                      <p>{t.package_name}, {t.quota_amount} kuota</p>
+                      <Meta className="text-[12px] text-muted tabular-nums" items={[t.order_id, tanggal(t.paid_at ?? t.created_at), t.payment_type]} />
                     </div>
                     <span className="tabular-nums">{rupiah(t.amount)}</span>
                     <span className={`badge ${STATUS_LABEL[t.status].className}`}>{STATUS_LABEL[t.status].text}</span>
@@ -171,8 +172,8 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
               <ul className="divide-y divide-line">
                 {logs.map((l) => (
                   <li key={l.id} className="py-3 text-[14px]">
-                    <p>{l.action}{l.detail && <span className="text-sub"> · {l.detail}</span>}</p>
-                    <p className="mt-1 text-[12px] text-muted">{l.admin_name} · {tanggal(l.created_at)}</p>
+                    <p>{l.action}{l.detail && <span className="ml-2 text-sub">{l.detail}</span>}</p>
+                    <Meta className="mt-1 text-[12px] text-muted" items={[l.admin_name, tanggal(l.created_at)]} />
                   </li>
                 ))}
               </ul>

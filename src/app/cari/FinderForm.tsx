@@ -298,7 +298,7 @@ export function FinderForm({ initialQuery, initialActivity, quota }: Props) {
       </form>
 
       <p className="mt-3 text-[13px] text-muted">
-        1 pencarian memakai 1 kuota · sisa <span className="font-medium text-ink tabular-nums">{currentQuota}</span>
+        1 pencarian memakai 1 kuota. Sisa kuotamu <span className="font-medium text-ink tabular-nums">{currentQuota}</span>
       </p>
 
       {state.status === "error" && (
