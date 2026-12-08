@@ -57,7 +57,7 @@ export default async function SimulasiPage({ params }: { params: Promise<{ order
           </SubmitButton>
         </form>
 
-        <aside className="h-fit rounded-[12px] border border-line p-6">
+        <aside className="h-fit rounded-[12px] border border-line bg-card p-6">
           <h2 className="text-[15px] font-medium">Ringkasan pesanan</h2>
           <dl className="mt-4 text-[14px]">
             <div className="flex justify-between border-b border-line py-2.5"><dt className="text-muted">Paket</dt><dd>{tx.package_name}</dd></div>

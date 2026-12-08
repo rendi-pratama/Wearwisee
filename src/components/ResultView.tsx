@@ -63,7 +63,7 @@ export function ResultView({ result }: { result: SearchResult }) {
         ))}
       </div>
 
-      <div className="mt-12 rounded-[12px] border border-line p-6">
+      <div className="mt-12 rounded-[12px] border border-line bg-card p-6">
         <h3 className="text-[15px] font-medium">Tips</h3>
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
           {rec.tips.map((t) => (

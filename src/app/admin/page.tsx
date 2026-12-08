@@ -92,7 +92,7 @@ export default async function AdminHome() {
   return (
     <div className="space-y-12">
       <div>
-        <dl className="grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
+        <dl className="grid grid-cols-2 overflow-hidden rounded-[12px] border-l border-t border-line bg-card lg:grid-cols-4">
           {cells.map((c) => (
             <div key={c.label} className="flex flex-col border-b border-r border-line p-5">
               <dt className="text-[13px] text-muted">{c.label}</dt>

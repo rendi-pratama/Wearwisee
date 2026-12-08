@@ -56,7 +56,7 @@ export default async function KuotaPage() {
           })}
         </div>
 
-        <aside className="h-fit rounded-[12px] border border-line p-6">
+        <aside className="h-fit rounded-[12px] border border-line bg-card p-6">
           <h2 className="flex items-center gap-2 text-[15px] font-medium">
             <Icon name="lock" size={18} />
             Pembayaran

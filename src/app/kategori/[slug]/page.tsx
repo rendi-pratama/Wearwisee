@@ -129,7 +129,7 @@ export default async function KategoriPage({ params, searchParams }: { params: P
         <h2 className="heading text-[22px]">Inspirasi {c.name.toLowerCase()}</h2>
         <p className="mt-1 text-[14px] text-sub">Klik foto untuk membuka sumbernya, atau coba pakai langsung</p>
         {gallery.length === 0 ? (
-          <p className="mt-6 rounded-[12px] border border-line px-5 py-6 text-[14px] text-muted">
+          <p className="mt-6 rounded-[12px] border border-line bg-card px-5 py-6 text-[14px] text-muted">
             Belum ada foto untuk filter ini. <Link href={filterHref("semua")} className="link">Lihat semua</Link>
           </p>
         ) : (
