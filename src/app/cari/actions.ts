@@ -85,23 +85,40 @@ export async function searchAction(_prev: FinderState, formData: FormData): Prom
     };
   }
 
-  // Pencarian yang persis sama (tanpa foto) sudah pernah kamu lakukan: tampilkan hasil tersimpan,
-  // tanpa memotong kuota dan tanpa memanggil AI atau API foto lagi.
+  // Pencarian yang persis sama (tanpa foto) sudah pernah dilakukan, olehmu atau pengguna lain:
+  // pakai hasil tersimpan tanpa memotong kuota dan tanpa memanggil AI atau API foto lagi.
+  // Hanya hasilnya yang dipakai ulang; identitas pencari sebelumnya tidak ikut.
   if (!input.image) {
-    const prev = one<{ id: number; ai_result: string }>(
-      `SELECT id, ai_result FROM searches
-       WHERE user_id = ? AND had_image = 0 AND lower(trim(query_text)) = lower(trim(?))
+    const prev = one<{ id: number; user_id: number; ai_result: string }>(
+      `SELECT id, user_id, ai_result FROM searches
+       WHERE had_image = 0 AND lower(trim(query_text)) = lower(trim(?))
          AND IFNULL(activity, '') = ? AND IFNULL(style, '') = ? AND IFNULL(color, '') = ? AND IFNULL(mood, '') = ?
-       ORDER BY id DESC LIMIT 1`,
-      user.id,
+       ORDER BY (user_id = ?) DESC, id DESC LIMIT 1`,
       input.query,
       input.activity ?? "",
       input.style ?? "",
       input.color ?? "",
       input.mood ?? "",
+      user.id,
     );
     if (prev) {
-      return { status: "done", result: JSON.parse(prev.ai_result) as SearchResult, quotaLeft: user.quota, searchId: prev.id, reused: true };
+      let searchId = prev.id;
+      if (prev.user_id !== user.id) {
+        // Hasil milik pengguna lain: salin ke riwayatmu sendiri (tetap gratis).
+        searchId = one<{ id: number }>(
+          `INSERT INTO searches (user_id, query_text, activity, style, color, mood, had_image, ai_result)
+           VALUES (?, ?, ?, ?, ?, ?, 0, ?) RETURNING id`,
+          user.id,
+          input.query,
+          input.activity ?? null,
+          input.style ?? null,
+          input.color ?? null,
+          input.mood ?? null,
+          prev.ai_result,
+        )!.id;
+        revalidatePath("/profil", "layout");
+      }
+      return { status: "done", result: JSON.parse(prev.ai_result) as SearchResult, quotaLeft: user.quota, searchId, reused: true };
     }
   }
 
