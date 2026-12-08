@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { safePath } from "@/lib/format";
@@ -13,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuthShell title="Selamat datang kembali" intro="Masuk untuk melanjutkan pencarian outfitmu.">
-      <AuthForm mode="login" next={next} />
+      <AuthForm freeQuota={getSettings().free_quota} mode="login" next={next} />
     </AuthShell>
   );
 }

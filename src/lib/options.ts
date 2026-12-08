@@ -31,3 +31,18 @@ export const COLORS: { name: string; hex: string }[] = [
 ];
 
 export const MAX_COLORS = 3;
+
+/** Tebak acara dari teks permintaan (huruf kecil, mis. "interview"). Dipakai untuk memilih foto dan statistik admin. */
+export function detectActivity(text: string): string | undefined {
+  const t = text.toLowerCase();
+  if (/interview|wawancara/.test(t)) return "interview";
+  if (/kondangan|nikah|resepsi|pernikahan|pesta|acara adat/.test(t)) return "kondangan";
+  if (/wisuda/.test(t)) return "wisuda";
+  if (/kerja|kantor|meeting|rapat|magang/.test(t)) return "kerja";
+  if (/kuliah|kampus|kelas|presentasi|sekolah/.test(t)) return "kuliah";
+  if (/olahraga|gym|lari|jogging/.test(t)) return "olahraga";
+  if (/date|pacar|kencan/.test(t)) return "kencan";
+  if (/jalan-jalan|liburan|traveling|wisata/.test(t)) return "jalan-jalan";
+  if (/ngopi|nongkrong|weekend|akhir pekan|kafe|santai/.test(t)) return "santai";
+  return undefined;
+}

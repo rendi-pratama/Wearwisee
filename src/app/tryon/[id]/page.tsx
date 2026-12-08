@@ -82,7 +82,7 @@ export default async function TryonResultPage({ params }: { params: Promise<{ id
 
       {t.status === "DONE" && t.mode === "contoh" && (
         <>
-          <div className="mt-6 rounded-[8px] bg-mist px-4 py-3 text-[14px] text-sub">
+          <div className="mt-6 rounded-[8px] border border-line px-4 py-3 text-[14px] text-sub">
             Mode contoh tidak memanggil AI, jadi outfit belum dipakaikan ke fotomu. Isi <code>PERFECTCORP_API_KEY</code> dan ubah{" "}
             <code>TRYON_MODE=perfectcorp</code> di <code>.env</code> untuk hasil try-on sungguhan.
           </div>

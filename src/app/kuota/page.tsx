@@ -56,14 +56,14 @@ export default async function KuotaPage() {
           })}
         </div>
 
-        <aside className="h-fit rounded-[12px] bg-mist p-6">
+        <aside className="h-fit rounded-[12px] border border-line p-6">
           <h2 className="flex items-center gap-2 text-[15px] font-medium">
             <Icon name="lock" size={18} />
             Pembayaran
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {METHODS.map((m) => (
-              <li key={m} className="rounded-[6px] bg-card px-2 py-1 text-[13px] text-sub">{m}</li>
+              <li key={m} className="rounded-[6px] border border-line px-2 py-1 text-[13px] text-sub">{m}</li>
             ))}
           </ul>
           <p className="mt-5 text-[13px] leading-5 text-sub">

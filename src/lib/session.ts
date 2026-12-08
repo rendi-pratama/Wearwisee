@@ -27,7 +27,8 @@ export async function getSession() {
 export async function getCurrentUser(): Promise<User | null> {
   const session = await getSession();
   if (!session.userId) return null;
-  return one<User>("SELECT * FROM users WHERE id = ?", session.userId) ?? null;
+  // Akun yang diblokir admin langsung kehilangan sesinya.
+  return one<User>("SELECT * FROM users WHERE id = ? AND is_blocked = 0", session.userId) ?? null;
 }
 
 /** Wajib login. Jika belum, arahkan ke halaman login lalu kembali ke `next`. */

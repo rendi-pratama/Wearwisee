@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { one, run, transaction, type Tryon, type User } from "./db";
+import { getSettings } from "./settings";
 
 /*
  * Virtual Try-ON.
@@ -22,8 +23,8 @@ export function tryonMode(): TryonMode {
 
 /** Biaya 1 Try-ON dalam kuota (Try-ON lebih mahal dari pencarian biasa). */
 export function tryonCost(): number {
-  const n = Number(process.env.TRYON_COST ?? 3);
-  return Number.isInteger(n) && n > 0 ? n : 3;
+  // Diatur admin di Pengaturan; bawaan dari TRYON_COST di .env (atau 3).
+  return getSettings().tryon_cost;
 }
 
 /** Error dengan pesan yang aman ditampilkan ke pengguna. */

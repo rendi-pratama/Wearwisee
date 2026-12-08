@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 import { loginAction, registerAction, type AuthState } from "./actions";
 
-export function AuthForm({ mode, next }: { mode: "login" | "daftar"; next?: string }) {
+export function AuthForm({ mode, next, freeQuota = 3 }: { mode: "login" | "daftar"; next?: string; freeQuota?: number }) {
   const action = mode === "login" ? loginAction : registerAction;
   const [state, formAction] = useActionState<AuthState, FormData>(action, undefined);
   const isRegister = mode === "daftar";
@@ -66,7 +66,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "daftar"; next?: stri
 
         {isRegister && (
           <ul className="space-y-2 border-t border-line pt-5 text-[14px] text-sub">
-            {["3 pencarian outfit gratis", "Riwayat rekomendasi tersimpan di profil", "Beli kuota tambahan kapan saja"].map((t) => (
+            {[`${freeQuota} pencarian outfit gratis`, "Riwayat rekomendasi tersimpan di profil", "Beli kuota tambahan kapan saja"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Icon name="check" size={16} className="text-ok" />
                 {t}

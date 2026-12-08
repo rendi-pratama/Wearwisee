@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { safePath } from "@/lib/format";
@@ -13,7 +14,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
   return (
     <AuthShell title="Buat akun Wearwise" intro="Gratis, dan langsung dapat 3 pencarian outfit.">
-      <AuthForm mode="daftar" next={next} />
+      <AuthForm freeQuota={getSettings().free_quota} mode="daftar" next={next} />
     </AuthShell>
   );
 }

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { one } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
 import { safePath as safeNext } from "@/lib/format";
 
 export type AuthState = { error?: string; email?: string; name?: string } | undefined;
@@ -27,12 +28,13 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   if (exists) return { error: "Email sudah terdaftar. Silakan masuk.", email, name };
 
   const hash = await bcrypt.hash(parsed.data.password, 10);
-  // Kuota gratis 3 diisi otomatis oleh DEFAULT di tabel users.
+  // Kuota gratis untuk pengguna baru diatur admin (bawaan 3).
   const user = one<{ id: number }>(
-    "INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?) RETURNING id",
+    "INSERT INTO users (email, name, password_hash, quota) VALUES (?, ?, ?, ?) RETURNING id",
     parsed.data.email,
     parsed.data.name,
     hash,
+    getSettings().free_quota,
   )!;
 
   const session = await getSession();
@@ -56,8 +58,8 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     return { error: "Terlalu banyak percobaan. Coba lagi dalam 15 menit.", email };
   }
 
-  const user = one<{ id: number; password_hash: string }>(
-    "SELECT id, password_hash FROM users WHERE email = ?",
+  const user = one<{ id: number; password_hash: string; is_blocked: number }>(
+    "SELECT id, password_hash, is_blocked FROM users WHERE email = ?",
     email,
   );
   const ok = user ? await bcrypt.compare(password, user.password_hash) : false;
@@ -69,6 +71,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   }
 
   failedLogins.delete(email);
+  if (user.is_blocked) return { error: "Akun ini diblokir. Hubungi admin Wearwise.", email };
   const session = await getSession();
   session.userId = user.id;
   await session.save();

@@ -24,7 +24,7 @@ export default async function CariPage({ searchParams }: { searchParams: SP }) {
       {sp.baru && (
         <p className="mt-6 flex items-center gap-2 rounded-[8px] border border-ok/20 bg-ok/5 px-4 py-3 text-[14px] text-ok">
           <Icon name="check" size={16} />
-          Akun dibuat, kamu punya 3 pencarian gratis
+          Akun dibuat, kamu punya {user.quota} pencarian gratis
         </p>
       )}
 

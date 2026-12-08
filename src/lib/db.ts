@@ -15,6 +15,8 @@ export type User = {
   password_hash: string;
   role: Role;
   quota: number;
+  /** 1 = akun diblokir admin: tidak bisa masuk dan sesi lamanya tidak berlaku. */
+  is_blocked: number;
   created_at: string;
 };
 
@@ -137,7 +139,34 @@ CREATE TABLE IF NOT EXISTS tryons (
   updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_tryon_user ON tryons(user_id);
+
+-- Catatan setiap aksi admin (siapa, melakukan apa, ke siapa).
+CREATE TABLE IF NOT EXISTS admin_logs (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  admin_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  admin_name TEXT NOT NULL,
+  action     TEXT NOT NULL,
+  target     TEXT,
+  user_id    INTEGER,
+  detail     TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_log_user ON admin_logs(user_id);
+
+-- Pengaturan yang bisa diubah admin tanpa restart (kuota gratis, biaya try-on, pengumuman).
+CREATE TABLE IF NOT EXISTS settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 `;
+
+/** Tambah kolom baru ke database lama tanpa menghapus data. */
+function migrate(conn: DatabaseSync) {
+  const cols = conn.prepare("PRAGMA table_info(users)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "is_blocked")) {
+    conn.exec("ALTER TABLE users ADD COLUMN is_blocked INTEGER NOT NULL DEFAULT 0");
+  }
+}
 
 function seed(conn: DatabaseSync) {
   const pkgCount = conn.prepare("SELECT COUNT(*) AS n FROM packages").get() as { n: number };
@@ -171,14 +200,16 @@ function open(): DatabaseSync {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const conn = new DatabaseSync(file);
   conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
-  conn.exec(SCHEMA);
-  seed(conn);
   return conn;
 }
 
 // Simpan koneksi di globalThis supaya hot-reload saat development tidak membuka koneksi baru terus.
 const g = globalThis as unknown as { __wearwiseDb?: DatabaseSync };
 export const db: DatabaseSync = g.__wearwiseDb ?? (g.__wearwiseDb = open());
+// Selalu dijalankan (aman diulang): koneksi lama yang tersimpan saat hot-reload juga mendapat tabel/kolom baru.
+db.exec(SCHEMA);
+migrate(db);
+seed(db);
 
 /* ---------- Helper kecil agar query bertipe ---------- */
 
@@ -206,3 +237,14 @@ export function transaction<T>(fn: () => T): T {
     throw err;
   }
 }
+
+export type AdminLog = {
+  id: number;
+  admin_id: number | null;
+  admin_name: string;
+  action: string;
+  target: string | null;
+  user_id: number | null;
+  detail: string | null;
+  created_at: string;
+};

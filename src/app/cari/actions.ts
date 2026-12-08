@@ -7,7 +7,7 @@ import { one } from "@/lib/db";
 import { searchPhotos, type PhotoHints } from "@/lib/pexels";
 import { consumeQuota, refundQuota } from "@/lib/quota";
 import { getCurrentUser } from "@/lib/session";
-import { MAX_COLORS } from "@/lib/options";
+import { detectActivity, MAX_COLORS } from "@/lib/options";
 import type { SearchResult } from "@/components/ResultView";
 
 export type FinderState =
@@ -29,18 +29,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Petunjuk terstruktur untuk memilih foto yang relevan: acara, gender, hijab, warna, gaya. */
 function buildHints(input: FinderInput): PhotoHints {
   const text = input.query.toLowerCase();
-  let activity = input.activity?.toLowerCase();
-  if (!activity) {
-    if (/interview|wawancara/.test(text)) activity = "interview";
-    else if (/kondangan|nikah|resepsi|pernikahan|pesta|acara adat/.test(text)) activity = "kondangan";
-    else if (/wisuda/.test(text)) activity = "wisuda";
-    else if (/kerja|kantor|meeting|rapat|magang/.test(text)) activity = "kerja";
-    else if (/kuliah|kampus|kelas|presentasi|sekolah/.test(text)) activity = "kuliah";
-    else if (/olahraga|gym|lari|jogging/.test(text)) activity = "olahraga";
-    else if (/date|pacar|kencan/.test(text)) activity = "kencan";
-    else if (/jalan-jalan|liburan|traveling|wisata/.test(text)) activity = "jalan-jalan";
-    else if (/ngopi|nongkrong|weekend|akhir pekan|kafe|santai/.test(text)) activity = "santai";
-  }
+  const activity = input.activity?.toLowerCase() ?? detectActivity(text);
   const gender = /\b(cowok|pria|laki|mas)\b/.test(text) ? "pria" : /\b(cewek|wanita|perempuan|mbak)\b/.test(text) ? "wanita" : undefined;
   const hijab = /hijab|jilbab|kerudung|berhijab/.test(text);
   return {

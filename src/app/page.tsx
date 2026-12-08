@@ -3,6 +3,7 @@ import { one } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { byId, CATEGORIES, HERO, HERO_RESULT, LOOKS, type Look } from "@/lib/photos";
 import { rupiah } from "@/lib/format";
+import { getSettings } from "@/lib/settings";
 import { Icon } from "@/components/Icon";
 import { PaletteStrip } from "@/components/PaletteStrip";
 import { Parallax } from "@/components/Parallax";
@@ -165,7 +166,7 @@ export default async function HomePage() {
             </p>
           </li>
           <li className="p-6">
-            <p className="text-[15px] font-medium">3 pencarian gratis</p>
+            <p className="text-[15px] font-medium">{getSettings().free_quota} pencarian gratis</p>
             <p className="mt-1 text-[14px] leading-[22px] text-sub">
               Setiap akun baru langsung bisa mencoba.{" "}
               {!user && <Link href="/daftar" className="link">Daftar</Link>}
