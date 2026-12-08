@@ -99,7 +99,7 @@ export default async function AdminHome() {
           <Link href="/admin/transaksi" className="link text-[14px]">Lihat semua</Link>
         </div>
         {recent.length === 0 ? (
-          <p className="py-6 text-[14px] text-muted">Belum ada transaksi.</p>
+          <p className="py-6 text-[14px] text-muted">Belum ada transaksi</p>
         ) : (
           <ul>
             {recent.map((t) => (

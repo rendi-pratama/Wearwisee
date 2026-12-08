@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { AiError, recommendOutfits, type FinderInput } from "@/lib/ai";
 import { one } from "@/lib/db";
-import { searchPhotos } from "@/lib/pexels";
+import { searchPhotos, type PhotoHints } from "@/lib/pexels";
 import { consumeQuota, refundQuota } from "@/lib/quota";
 import { getCurrentUser } from "@/lib/session";
 import { MAX_COLORS } from "@/lib/options";
@@ -26,19 +26,31 @@ const FieldsSchema = z.object({
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-/** Kata kunci untuk memilih foto cadangan yang relevan, termasuk sinonim sehari-hari. */
-function buildHints(input: FinderInput): string[] {
-  const text = [input.query, input.activity, input.style, input.mood, input.color].filter(Boolean).join(" ").toLowerCase();
-  const extra: string[] = [];
-  if (/cowok|pria|laki|mas\b/.test(text)) extra.push("pria");
-  if (/cewek|wanita|perempuan|mbak\b/.test(text)) extra.push("wanita");
-  if (/berhijab|hijab|jilbab|kerudung/.test(text)) extra.push("hijab");
-  if (/nikah|resepsi|pesta|pernikahan/.test(text)) extra.push("kondangan");
-  if (/kantor|meeting|rapat|magang/.test(text)) extra.push("kerja");
-  if (/kampus|kelas|presentasi/.test(text)) extra.push("kuliah");
-  if (/ngopi|nongkrong|weekend|akhir pekan|kafe/.test(text)) extra.push("santai");
-  if (/date|pacar|kencan/.test(text)) extra.push("kencan");
-  return [text, ...extra];
+/** Petunjuk terstruktur untuk memilih foto yang relevan: acara, gender, hijab, warna, gaya. */
+function buildHints(input: FinderInput): PhotoHints {
+  const text = input.query.toLowerCase();
+  let activity = input.activity?.toLowerCase();
+  if (!activity) {
+    if (/interview|wawancara/.test(text)) activity = "interview";
+    else if (/kondangan|nikah|resepsi|pernikahan|pesta|acara adat/.test(text)) activity = "kondangan";
+    else if (/wisuda/.test(text)) activity = "wisuda";
+    else if (/kerja|kantor|meeting|rapat|magang/.test(text)) activity = "kerja";
+    else if (/kuliah|kampus|kelas|presentasi|sekolah/.test(text)) activity = "kuliah";
+    else if (/olahraga|gym|lari|jogging/.test(text)) activity = "olahraga";
+    else if (/date|pacar|kencan/.test(text)) activity = "kencan";
+    else if (/jalan-jalan|liburan|traveling|wisata/.test(text)) activity = "jalan-jalan";
+    else if (/ngopi|nongkrong|weekend|akhir pekan|kafe|santai/.test(text)) activity = "santai";
+  }
+  const gender = /\b(cowok|pria|laki|mas)\b/.test(text) ? "pria" : /\b(cewek|wanita|perempuan|mbak)\b/.test(text) ? "wanita" : undefined;
+  const hijab = /hijab|jilbab|kerudung|berhijab/.test(text);
+  return {
+    activity,
+    gender: hijab && !gender ? "wanita" : gender,
+    hijab,
+    colors: (input.color ?? "").toLowerCase().split(",").map((c) => c.trim()).filter(Boolean),
+    style: input.style,
+    mood: input.mood,
+  };
 }
 
 /** Ubah string kosong jadi undefined supaya field opsional tidak dikirim ke AI. */
@@ -107,13 +119,23 @@ export async function searchAction(_prev: FinderState, formData: FormData): Prom
   const used = new Set<string>();
   const photos = [];
   for (const [i, o] of rec.outfits.entries()) {
-    photos.push(await searchPhotos(o.kata_kunci_gambar, 4, { hints: [...hints, o.judul, o.atasan, o.bawahan], exclude: used, seed: i }));
+    photos.push(
+      await searchPhotos(o.kata_kunci_gambar, 4, {
+        hints: { ...hints, outfit: `${o.judul} ${o.atasan} ${o.bawahan} ${o.alas_kaki}` },
+        exclude: used,
+        seed: i,
+        needOne: true,
+      }),
+    );
   }
-  const gallery = await searchPhotos(`${rec.outfits[0]?.kata_kunci_gambar ?? "outfit"} street style`, 8, {
+  // Galeri hanya berisi foto yang benar-benar relevan; bisa kurang dari 8, atau kosong.
+  // Kata kuncinya sama dengan outfit pertama, jadi di Unsplash memakai sisa hasil yang sudah di-cache (tanpa permintaan baru).
+  const gallery = await searchPhotos(rec.outfits[0]?.kata_kunci_gambar ?? "outfit", 8, {
     hints,
     exclude: used,
     seed: 9,
     page: 2,
+    minScore: 5,
   });
   const result: SearchResult = { rec, photos, gallery, mode: process.env.AI_MODE === "claude" ? "claude" : "contoh" };
 

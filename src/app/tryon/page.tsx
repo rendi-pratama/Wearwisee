@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
-import { LOOKS, originalUrl } from "@/lib/photos";
+import { isOutfitPhotoUrl, LOOKS, originalUrl } from "@/lib/photos";
 import { tryonCost, tryonMode } from "@/lib/tryon";
 import { all, type Tryon } from "@/lib/db";
 import { tanggal } from "@/lib/format";
@@ -14,7 +14,7 @@ type SP = Promise<{ ref?: string; judul?: string }>;
 export default async function TryonPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const user = await requireUser("/tryon");
-  const valid = sp.ref && originalUrl(sp.ref).startsWith("https://images.pexels.com/photos/");
+  const valid = sp.ref && isOutfitPhotoUrl(originalUrl(sp.ref));
   const history = all<Tryon>("SELECT * FROM tryons WHERE user_id = ? ORDER BY id DESC LIMIT 8", user.id);
   const mode = tryonMode();
 

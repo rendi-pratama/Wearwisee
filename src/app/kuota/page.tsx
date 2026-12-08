@@ -26,7 +26,7 @@ export default async function KuotaPage() {
       <div className="mt-5 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="heading text-[32px] sm:text-[40px]">Tambah kuota pencarian</h1>
-          <p className="mt-2 text-[16px] text-sub">Kuota masuk otomatis setelah pembayaran terkonfirmasi.</p>
+          <p className="mt-2 text-[16px] text-sub">Kuota masuk otomatis setelah pembayaran terkonfirmasi</p>
         </div>
         <p className="text-[15px]">
           Sisa kuotamu:{" "}

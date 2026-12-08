@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
 import { createTryon, TryonError } from "@/lib/tryon";
-import { originalUrl } from "@/lib/photos";
+import { isOutfitPhotoUrl, originalUrl } from "@/lib/photos";
 
 export type TryonState = { error?: string } | undefined;
 
@@ -21,8 +21,8 @@ export async function startTryonAction(_prev: TryonState, formData: FormData): P
 
   const display = String(formData.get("ref") ?? "");
   const url = originalUrl(display);
-  // Hanya foto Pexels yang boleh dikirim ke layanan try-on.
-  if (!url.startsWith("https://images.pexels.com/photos/")) {
+  // Hanya foto Pexels/Unsplash yang boleh dikirim ke layanan try-on.
+  if (!isOutfitPhotoUrl(url)) {
     return { error: "Outfit tidak valid. Pilih outfit dari daftar." };
   }
   const judul = String(formData.get("judul") ?? "Outfit pilihan").slice(0, 80);

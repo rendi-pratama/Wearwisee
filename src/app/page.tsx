@@ -49,7 +49,7 @@ export default async function HomePage() {
       {/* Hero: teks dan form di kiri, contoh hasil Wearwise di kanan */}
       <section className="container-page grid items-center gap-12 py-12 lg:min-h-[calc(100svh-108px)] lg:grid-cols-[1fr_1fr] lg:gap-16 lg:py-16">
         <div className="max-w-xl">
-          <h1 className="heading text-[40px] leading-[1.06] tracking-[-0.02em] sm:text-[52px] sm:tracking-[-0.03em] xl:text-[64px]">
+          <h1 className="heading text-[40px] leading-[1.06] tracking-[-0.02em] sm:text-[56px] sm:tracking-[-0.03em] xl:text-[64px]">
             Bilang mau ke mana, Wearwise pilihkan outfitnya
           </h1>
           <p className="mt-6 max-w-[36rem] text-[18px] leading-[28px] text-sub">

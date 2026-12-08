@@ -3,7 +3,7 @@ import path from "node:path";
 import { one, run, transaction, type Tryon, type User } from "./db";
 
 /*
- * Virtual try-on.
+ * Virtual Try-ON.
  * - TRYON_MODE=contoh      : tanpa API (demo offline). Hasil = foto outfit, diberi label jelas.
  * - TRYON_MODE=perfectcorp : Perfect Corp / YouCam API "AI Clothes" (task cloth-v4).
  *
@@ -20,7 +20,7 @@ export function tryonMode(): TryonMode {
   return process.env.TRYON_MODE === "perfectcorp" ? "perfectcorp" : "contoh";
 }
 
-/** Biaya 1 try-on dalam kuota (try-on lebih mahal dari pencarian biasa). */
+/** Biaya 1 Try-ON dalam kuota (Try-ON lebih mahal dari pencarian biasa). */
 export function tryonCost(): number {
   const n = Number(process.env.TRYON_COST ?? 3);
   return Number.isInteger(n) && n > 0 ? n : 3;
@@ -61,7 +61,7 @@ async function api<T>(method: "GET" | "POST", p: string, body?: unknown): Promis
   if (res.status === 401 || data.error_code === "InvalidAccessToken") throw new TryonError("API key Perfect Corp tidak valid.");
   if (!res.ok) {
     console.error("[tryon] HTTP", res.status, data);
-    throw new TryonError(res.status === 402 || res.status === 403 ? "Unit Perfect Corp habis atau akses ditolak." : "Layanan try-on sedang bermasalah. Coba lagi nanti.");
+    throw new TryonError(res.status === 402 || res.status === 403 ? "Unit Perfect Corp habis atau akses ditolak." : "Layanan Try-ON sedang bermasalah. Coba lagi nanti.");
   }
   return data.data as T;
 }
@@ -73,15 +73,15 @@ const ERROR_TEXT: Record<string, string> = {
   error_multi_person: "Terdeteksi lebih dari satu orang. Pakai foto dengan satu orang saja.",
   error_below_min_image_size: "Foto terlalu kecil. Pakai foto minimal 512 × 384 piksel.",
   exceed_max_filesize: "Foto terlalu besar. Maksimal 10 MB dan sisi terpanjang 4096 piksel.",
-  error_invalid_ref: "Foto outfit tidak bisa dipakai. Pilih outfit lain.",
-  error_apply_region_mismatch: "Bagian baju di foto outfit tidak cocok dengan fotomu. Coba outfit lain atau foto seluruh badan.",
+  error_invalid_ref: "Foto Outfit tidak bisa dipakai. Pilih Outfit lain.",
+  error_apply_region_mismatch: "Bagian baju di foto Outfit tidak cocok dengan fotomu. Coba Outfit lain atau foto seluruh badan.",
   error_nsfw_content_detected: "Hasil ditolak oleh filter keamanan.",
-  error_editing_failed: "Hasil terlalu mirip foto asli. Coba outfit yang lebih berbeda.",
-  error_download_image: "Foto outfit gagal diunduh oleh layanan try-on. Coba outfit lain.",
+  error_editing_failed: "Hasil terlalu mirip foto asli. Coba Outfit yang lebih berbeda.",
+  error_download_image: "Foto Outfit gagal diunduh oleh layanan Try-ON. Coba Outfit lain.",
 };
 
 /**
- * Buat try-on baru: potong kuota (atomik), simpan foto pengguna, lalu kirim ke API.
+ * Buat Try-ON baru: potong kuota (atomik), simpan foto pengguna, lalu kirim ke API.
  * Bila gagal dikirim, kuota langsung dikembalikan.
  */
 export async function createTryon(
@@ -107,7 +107,7 @@ export async function createTryon(
       cost,
     )!;
   });
-  if (!row) throw new TryonError(`Kuota tidak cukup. Satu try-on memakai ${cost} kuota.`);
+  if (!row) throw new TryonError(`Kuota tidak cukup. Satu Try-ON memakai ${cost} kuota.`);
 
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(filePath(row.id, "src"), image.buffer);
@@ -129,8 +129,8 @@ export async function createTryon(
     const req = file.requests[0];
     // 2) Unggah foto ke URL tersebut.
     const put = await fetch(req.url, { method: req.method || "PUT", headers: req.headers, body: new Uint8Array(image.buffer) });
-    if (!put.ok) throw new TryonError("Gagal mengunggah foto ke layanan try-on.");
-    // 3) Buat task try-on. Foto outfit dikirim sebagai URL; kategori dideteksi otomatis.
+    if (!put.ok) throw new TryonError("Gagal mengunggah foto ke layanan Try-ON.");
+    // 3) Buat task Try-ON. Foto outfit dikirim sebagai URL; kategori dideteksi otomatis.
     const task = await api<{ task_id: string }>("POST", "/task/cloth-v4", {
       src_file_id: file.file_id,
       ref_file_url: ref.url,
@@ -138,7 +138,7 @@ export async function createTryon(
     });
     run("UPDATE tryons SET task_id = ?, updated_at = datetime('now') WHERE id = ?", task.task_id, row.id);
   } catch (err) {
-    failTryon(row.id, err instanceof TryonError ? err.message : "Gagal memulai try-on. Kuota dikembalikan.");
+    failTryon(row.id, err instanceof TryonError ? err.message : "Gagal memulai Try-ON. Kuota dikembalikan.");
     if (!(err instanceof TryonError)) console.error("[tryon] create:", err);
   }
   return one<Tryon>("SELECT * FROM tryons WHERE id = ?", row.id)!;
@@ -173,7 +173,7 @@ export async function syncTryon(t: Tryon): Promise<Tryon> {
       run("UPDATE tryons SET status = 'DONE', updated_at = datetime('now') WHERE id = ? AND status = 'PENDING'", t.id);
     } else if (s.task_status === "error") {
       const code = s.error ?? "";
-      failTryon(t.id, ERROR_TEXT[code] ?? "Try-on gagal diproses. Kuota dikembalikan, silakan coba foto lain.");
+      failTryon(t.id, ERROR_TEXT[code] ?? "Try-ON gagal diproses. Kuota dikembalikan, silakan coba foto lain.");
       console.error("[tryon] task error", code, s.error_message);
     }
   } catch (err) {

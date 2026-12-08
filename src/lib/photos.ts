@@ -15,6 +15,11 @@ export function originalUrl(src: string): string {
   return new URL(src, "http://localhost").searchParams.get("url") ?? src;
 }
 
+/** Hanya foto dari Pexels/Unsplash yang boleh dipakai sebagai outfit try-on. */
+export function isOutfitPhotoUrl(url: string): boolean {
+  return url.startsWith("https://images.pexels.com/photos/") || url.startsWith("https://images.unsplash.com/photo-");
+}
+
 const px = (id: number, w: number) =>
   optimized(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`, w > 1000 ? 1200 : 828);
 
@@ -66,7 +71,62 @@ const ENTRIES: Entry[] = [
   [29779684, "Pasangan berbusana formal hitam dan jas biru gelap", "https://www.pexels.com/photo/elegant-couple-in-evening-formal-attire-29779684/", "kondangan formal hitam navy elegan"],
 ];
 
-const toPhoto = ([id, alt, page, tags]: Entry, w = 900): Photo => ({ src: px(id, w), alt, credit: "Pexels", page, tags: tags.split(" ") });
+/*
+ * Tag tambahan per foto: jenis pakaian yang terlihat + gender orang di foto.
+ * Dipakai untuk mencocokkan foto dengan isi outfit (atasan/bawahan) dan menyaring gender.
+ */
+const EXTRA_TAGS: Record<number, string> = {
+  33401792: "wanita kebaya selendang kain",
+  34738075: "wanita rompi kaus celana kargo",
+  31240956: "wanita blazer celana setelan",
+  18136997: "pria kemeja batik celana",
+  19794206: "pria beskap jas kain batik",
+  37073965: "wanita kemeja topi celana",
+  6682427: "wanita kimono outer celana",
+  37166936: "wanita kemeja linen",
+  35760971: "wanita kardigan rok",
+  7262857: "wanita kaus jeans",
+  31092583: "wanita dress kemeja",
+  33716011: "wanita jaket track celana",
+  34615727: "wanita kemeja rok",
+  34816619: "wanita gamis dress",
+  33540663: "wanita kebaya kain",
+  7164499: "pria rajut sweater celana",
+  10769396: "pria polo celana bahan",
+  8666085: "pria kemeja chino celana",
+  27721728: "pria kemeja celana pendek",
+  38632686: "pria kaus oversized celana kargo",
+  40394441: "wanita toga kebaya",
+  40653445: "wanita toga kebaya",
+  34885362: "pria jas adat",
+  24205644: "wanita blus celana bahan",
+  24205645: "wanita blus celana bahan",
+  27642612: "wanita kemeja",
+  17295772: "wanita kaus atasan celana",
+  25950426: "wanita kemeja blus",
+  40529589: "wanita kemeja rok",
+  7263129: "pria hoodie celana jeans",
+  9895848: "pria hoodie celana sneakers",
+  37305162: "campuran kaus oversized",
+  16131085: "pria kaus",
+  9637848: "wanita kaus oversized",
+  15369364: "pria kaus jeans",
+  18398430: "pria kaus jeans",
+  8199202: "campuran jaket denim blazer jeans",
+  32669984: "campuran jas blazer setelan",
+  18053307: "wanita kemeja rok",
+  16420839: "wanita blazer jeans",
+  33606964: "wanita kain celana",
+  29779684: "campuran dress jas gaun",
+};
+
+const toPhoto = ([id, alt, page, tags]: Entry, w = 900): Photo => ({
+  src: px(id, w),
+  alt,
+  credit: "Pexels",
+  page,
+  tags: [...new Set(`${tags} ${EXTRA_TAGS[id] ?? ""}`.split(" ").filter(Boolean))],
+});
 
 /** Semua foto, untuk hasil pencarian saat Pexels API key belum diisi. */
 export const LIBRARY: Photo[] = ENTRIES.map((e) => toPhoto(e));

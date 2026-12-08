@@ -48,7 +48,7 @@ export default async function StatusPage({ params }: { params: Promise<{ orderId
         <h1 className="heading mt-5 text-[32px]">{copy.title}</h1>
         <p className="mt-2 text-[15px] text-sub">{copy.text}</p>
         {tx.status === "PAID" && (
-          <p className="mt-4 text-[17px]">
+          <p className="mt-4 text-[18px]">
             <strong className="font-medium tabular-nums">+{tx.quota_amount}</strong> pencarian ditambahkan
           </p>
         )}

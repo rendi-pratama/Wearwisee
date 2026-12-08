@@ -29,7 +29,7 @@ export default async function AdminTransactions({ searchParams }: { searchParams
             key={f}
             href={f === "SEMUA" ? "/admin/transaksi" : `/admin/transaksi?status=${f}`}
             aria-current={status === f ? "page" : undefined}
-            className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+            className={`rounded-[8px] border px-3 py-1.5 text-[13px] transition-colors ${
               status === f ? "border-soga bg-soga/10 text-soga" : "border-line text-sub hover:text-ink"
             }`}
           >
@@ -72,7 +72,7 @@ export default async function AdminTransactions({ searchParams }: { searchParams
             ))}
           </tbody>
         </table>
-        {txs.length === 0 && <p className="px-5 py-6 text-sub">Belum ada transaksi.</p>}
+        {txs.length === 0 && <p className="px-5 py-6 text-sub">Belum ada transaksi</p>}
       </div>
     </div>
   );

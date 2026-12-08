@@ -25,7 +25,7 @@ export default async function RiwayatPage({ params }: { params: Promise<{ id: st
         <Icon name="chevronRight" size={14} />
         <span className="text-ink">Riwayat pencarian</span>
       </nav>
-      <h1 className="heading mt-5 max-w-3xl text-[28px] leading-tight sm:text-[34px]">“{search.query_text}”</h1>
+      <h1 className="heading mt-5 max-w-3xl text-[28px] leading-tight sm:text-[32px]">“{search.query_text}”</h1>
       <p className="mt-2 text-[14px] text-muted">{tanggal(search.created_at)}</p>
       {(tags.length > 0 || search.had_image === 1) && (
         <ul className="mt-3 flex flex-wrap gap-1.5">

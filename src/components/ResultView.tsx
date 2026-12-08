@@ -2,18 +2,11 @@ import Link from "next/link";
 import type { Recommendation } from "@/lib/ai";
 import type { Photo } from "@/lib/photos";
 import { Icon } from "./Icon";
+import { OutfitCard } from "./OutfitCard";
 import { PaletteStrip } from "./PaletteStrip";
 
 /** `mode` dan `gallery` dicatat sejak versi ini; pencarian lama tidak memilikinya. */
 export type SearchResult = { rec: Recommendation; photos: Photo[][]; gallery?: Photo[]; mode?: "contoh" | "claude" };
-
-function PhotoLink({ p, className }: { p: Photo; className: string }) {
-  return (
-    <a href={p.page} target="_blank" rel="noreferrer" title={p.alt} className="block overflow-hidden bg-mist transition-opacity duration-150 hover:opacity-90">
-      <img src={p.src} alt={p.alt} loading="lazy" className={`w-full object-cover ${className}`} />
-    </a>
-  );
-}
 
 /** Tampilan hasil rekomendasi bergaya lookbook. Dipakai di halaman Cari dan Riwayat. */
 export function ResultView({ result }: { result: SearchResult }) {
@@ -39,58 +32,34 @@ export function ResultView({ result }: { result: SearchResult }) {
       </div>
 
       <div className="mt-8 grid gap-x-6 gap-y-12 md:grid-cols-3">
-        {rec.outfits.map((o, i) => {
-          const [main, ...rest] = photos[i] ?? [];
-          return (
-            <article key={o.judul + i}>
-              {main && (
-                <div className="overflow-hidden rounded-[8px]">
-                  <PhotoLink p={main} className="aspect-[4/5]" />
-                  {rest.length > 0 && (
-                    <div className="mt-1 grid grid-cols-3 gap-1">
-                      {rest.slice(0, 3).map((p) => (
-                        <PhotoLink key={p.src} p={p} className="aspect-square" />
-                      ))}
-                    </div>
-                  )}
+        {rec.outfits.map((o, i) => (
+          <OutfitCard key={o.judul + i + (photos[i]?.[0]?.src ?? "")} photos={photos[i] ?? []} judul={o.judul}>
+            <h3 className="mt-4 text-[18px] font-medium leading-6">
+              <span className="text-muted tabular-nums">{i + 1}. </span>
+              {o.judul}
+            </h3>
+            <p className="mt-1 text-[14px] leading-[22px] text-sub">{o.deskripsi}</p>
+            <dl className="mt-4 border-t border-line text-[14px]">
+              {[
+                ["Atasan", o.atasan],
+                ["Bawahan", o.bawahan],
+                ["Alas kaki", o.alas_kaki],
+              ].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[80px_1fr] gap-3 border-b border-line py-2">
+                  <dt className="text-muted">{k}</dt>
+                  <dd>{v}</dd>
                 </div>
-              )}
-              <h3 className="mt-4 text-[17px] font-medium leading-6">
-                <span className="text-muted tabular-nums">{i + 1}. </span>
-                {o.judul}
-              </h3>
-              <p className="mt-1 text-[14px] leading-[22px] text-sub">{o.deskripsi}</p>
-              <dl className="mt-4 border-t border-line text-[14px]">
-                {[
-                  ["Atasan", o.atasan],
-                  ["Bawahan", o.bawahan],
-                  ["Alas kaki", o.alas_kaki],
-                ].map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-[80px_1fr] gap-3 border-b border-line py-2">
-                    <dt className="text-muted">{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
+              ))}
+            </dl>
+            {o.aksesori.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-1" aria-label="Aksesori">
+                {o.aksesori.map((a) => (
+                  <li key={a} className="chip">{a}</li>
                 ))}
-              </dl>
-              {o.aksesori.length > 0 && (
-                <ul className="mt-3 flex flex-wrap gap-1" aria-label="Aksesori">
-                  {o.aksesori.map((a) => (
-                    <li key={a} className="chip">{a}</li>
-                  ))}
-                </ul>
-              )}
-              {main && (
-                <Link
-                  href={`/tryon?ref=${encodeURIComponent(main.src)}&judul=${encodeURIComponent(o.judul)}`}
-                  className="btn btn-secondary mt-4 w-full"
-                >
-                  <Icon name="user" size={16} />
-                  Coba pakai di fotoku
-                </Link>
-              )}
-            </article>
-          );
-        })}
+              </ul>
+            )}
+          </OutfitCard>
+        ))}
       </div>
 
       <div className="mt-12 rounded-[12px] bg-mist p-6">
@@ -111,16 +80,18 @@ export function ResultView({ result }: { result: SearchResult }) {
           <p className="mt-1 text-[14px] text-sub">Foto dengan suasana serupa untuk referensi tambahan</p>
           <div className="mt-6 columns-2 gap-3 md:columns-4">
             {gallery.map((p) => (
-              <a
-                key={p.src}
-                href={p.page}
-                target="_blank"
-                rel="noreferrer"
-                title={p.alt}
-                className="mb-3 block break-inside-avoid overflow-hidden rounded-[8px] bg-mist transition-opacity duration-150 hover:opacity-90"
-              >
-                <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
-              </a>
+              <div key={p.src} className="relative mb-3 break-inside-avoid overflow-hidden rounded-[8px] bg-mist">
+                <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="block transition-opacity duration-150 hover:opacity-90">
+                  <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
+                </a>
+                <Link
+                  href={`/tryon?ref=${encodeURIComponent(p.src)}&judul=${encodeURIComponent("Inspirasi lain")}`}
+                  className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-[8px] bg-card/95 px-2.5 py-1.5 text-[12px] font-medium text-ink shadow-sm transition-colors hover:bg-card"
+                >
+                  <Icon name="user" size={14} />
+                  Coba pakai
+                </Link>
+              </div>
             ))}
           </div>
         </section>

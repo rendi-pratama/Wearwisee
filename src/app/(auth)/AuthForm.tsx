@@ -51,7 +51,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "daftar"; next?: stri
             className="field"
             autoComplete={isRegister ? "new-password" : "current-password"}
           />
-          {isRegister && <p className="mt-1.5 text-[13px] text-muted">Minimal 8 karakter.</p>}
+          {isRegister && <p className="mt-1.5 text-[13px] text-muted">Minimal 8 karakter</p>}
         </div>
 
         {state?.error && (

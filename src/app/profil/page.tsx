@@ -32,7 +32,7 @@ export default async function ProfilPage() {
           ].map(([k, v]) => (
             <div key={String(k)} className="flex flex-col-reverse px-5 py-3 sm:px-8">
               <dt className="text-[12px] text-muted">{k}</dt>
-              <dd className={`font-display text-[26px] font-medium tabular-nums ${k === "Sisa kuota" && user.quota === 0 ? "text-sale" : ""}`}>{v}</dd>
+              <dd className={`font-display text-[28px] font-medium tabular-nums ${k === "Sisa kuota" && user.quota === 0 ? "text-sale" : ""}`}>{v}</dd>
             </div>
           ))}
         </dl>
@@ -75,7 +75,7 @@ export default async function ProfilPage() {
             <Link href="/kuota" className="link text-[14px]">Beli kuota</Link>
           </div>
           {txs.length === 0 ? (
-            <p className="mt-4 border border-dashed border-line px-5 py-8 text-center text-[14px] text-muted">Belum ada pembelian.</p>
+            <p className="mt-4 border border-dashed border-line px-5 py-8 text-center text-[14px] text-muted">Belum ada pembelian</p>
           ) : (
             <ul className="mt-4 border-t border-line">
               {txs.map((t) => (

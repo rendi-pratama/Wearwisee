@@ -141,7 +141,7 @@ export function FinderForm({ initialQuery, initialActivity, quota }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ceritakan acaramu. Contoh: presentasi tugas akhir di depan dosen, ingin rapi tapi tidak terlalu formal"
-          className="block w-full resize-none rounded-t-[12px] bg-transparent px-5 pb-2 pt-5 text-[17px] leading-7 outline-none placeholder:text-muted sm:text-[18px]"
+          className="block w-full resize-none rounded-t-[12px] bg-transparent px-5 pb-2 pt-5 text-[16px] leading-7 outline-none placeholder:text-muted sm:text-[18px]"
         />
 
         <div ref={barRef} className="relative flex flex-col gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center">

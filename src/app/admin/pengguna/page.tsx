@@ -70,7 +70,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
             ))}
           </tbody>
         </table>
-        {users.length === 0 && <p className="px-5 py-6 text-sub">Tidak ada pengguna yang cocok.</p>}
+        {users.length === 0 && <p className="px-5 py-6 text-sub">Tidak ada pengguna yang cocok</p>}
       </div>
     </div>
   );
