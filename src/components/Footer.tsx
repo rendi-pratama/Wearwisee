@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/photos";
+import { CATEGORIES, categoryHref } from "@/lib/photos";
 
 const PAYMENTS = ["QRIS", "GoPay", "DANA", "ShopeePay", "Transfer bank"];
 
@@ -18,7 +18,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2 text-[14px] text-sub">
             {CATEGORIES.map((c) => (
               <li key={c.slug}>
-                <Link href={`/cari?q=${encodeURIComponent(c.prompt)}&activity=${encodeURIComponent(c.name)}`} className="transition-colors hover:text-ink">
+                <Link href={categoryHref(c)} className="transition-colors hover:text-ink">
                   {c.name}
                 </Link>
               </li>

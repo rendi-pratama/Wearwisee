@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { logoutAction } from "@/app/(auth)/actions";
-import { CATEGORIES } from "@/lib/photos";
+import { CATEGORIES, categoryHref } from "@/lib/photos";
 import { Icon } from "./Icon";
+import { CategoryLinks } from "./CategoryLinks";
 
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -61,16 +62,7 @@ export async function Navbar() {
       {/* Kategori acara */}
       <nav className="border-t border-line" aria-label="Kategori acara">
         <ul className="container-page flex h-11 items-center gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] text-[14px] text-sub">
-          {CATEGORIES.map((c) => (
-            <li key={c.slug} className="shrink-0">
-              <Link
-                href={`/cari?q=${encodeURIComponent(c.prompt)}&activity=${encodeURIComponent(c.name)}`}
-                className="transition-colors hover:text-ink"
-              >
-                {c.name}
-              </Link>
-            </li>
-          ))}
+          <CategoryLinks items={CATEGORIES.map((c) => ({ name: c.name, href: categoryHref(c) }))} />
           <li className="ml-auto shrink-0">
             <Link href="/tryon" className="font-medium text-ink transition-colors hover:text-soga">Coba pakai</Link>
           </li>

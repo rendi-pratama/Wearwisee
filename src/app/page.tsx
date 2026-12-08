@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { one } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { byId, CATEGORIES, HERO, HERO_RESULT, LOOKS, type Look } from "@/lib/photos";
+import { byId, CATEGORIES, categoryHref, HERO, HERO_RESULT, LOOKS, type Look } from "@/lib/photos";
 import { rupiah } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 import { Icon } from "@/components/Icon";
@@ -109,7 +109,7 @@ export default async function HomePage() {
         <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
           {CATEGORIES.map((c) => (
             <li key={c.slug}>
-              <Link href={`/cari?q=${encodeURIComponent(c.prompt)}&activity=${encodeURIComponent(c.name)}`} className="group block">
+              <Link href={categoryHref(c)} className="group block">
                 <img src={c.photo.src} alt={c.photo.alt} loading="lazy" className="aspect-[3/4] w-full rounded-[8px] bg-mist object-cover transition-opacity duration-150 group-hover:opacity-90" />
                 <p className="mt-3 text-[15px] font-medium transition-colors group-hover:text-soga">{c.name}</p>
                 <p className="mt-1 text-[13px] leading-5 text-muted">{c.blurb}</p>

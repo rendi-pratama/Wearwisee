@@ -152,16 +152,27 @@ export const HERO_RESULT = {
   palet: ["#F4EFEA", "#D9772B", "#6B3A2A", "#C9A86A"],
 };
 
-export type Category = { slug: string; name: string; blurb: string; prompt: string; photo: Photo };
+/**
+ * Kategori acara. `tags` dipakai untuk memilih foto perpustakaan dan contoh outfit yang masuk kategori,
+ * `en` adalah kata kunci foto Unsplash untuk galeri halaman kategori.
+ */
+export type Category = { slug: string; name: string; blurb: string; prompt: string; photo: Photo; tags: string[]; en: string };
 
 export const CATEGORIES: Category[] = [
-  { slug: "kuliah", name: "Kuliah", blurb: "Nyaman dipakai seharian di kampus", prompt: "Outfit kuliah yang nyaman tapi tetap stylish untuk seharian di kampus", photo: byId(34738075) },
-  { slug: "kerja", name: "Kerja", blurb: "Rapi untuk rapat, tidak kaku", prompt: "Outfit kerja kantor yang profesional tapi tidak kaku", photo: byId(31240956) },
-  { slug: "jalan-jalan", name: "Jalan-jalan", blurb: "Ringan, gampang gerak, enak difoto", prompt: "Outfit jalan-jalan yang ringan dan enak difoto", photo: byId(18136997) },
-  { slug: "kondangan", name: "Kondangan", blurb: "Pernikahan, wisuda, acara adat", prompt: "Outfit kondangan atau acara adat", photo: byId(19794206) },
-  { slug: "santai", name: "Santai", blurb: "Akhir pekan, nongkrong, ngopi", prompt: "Outfit santai akhir pekan untuk nongkrong di kafe", photo: byId(37073965) },
-  { slug: "statement", name: "Statement", blurb: "Berani dengan motif dan warna", prompt: "Outfit statement yang berani dengan warna dan motif", photo: byId(6682427) },
+  { slug: "kuliah", name: "Kuliah", blurb: "Nyaman dipakai seharian di kampus", prompt: "Outfit kuliah yang nyaman tapi tetap stylish untuk seharian di kampus", photo: byId(34738075), tags: ["kuliah"], en: "college campus casual" },
+  { slug: "kerja", name: "Kerja", blurb: "Rapi untuk rapat, tidak kaku", prompt: "Outfit kerja kantor yang profesional tapi tidak kaku", photo: byId(31240956), tags: ["kerja", "interview"], en: "office workwear smart casual" },
+  { slug: "jalan-jalan", name: "Jalan-jalan", blurb: "Ringan, gampang gerak, enak difoto", prompt: "Outfit jalan-jalan yang ringan dan enak difoto", photo: byId(18136997), tags: ["jalan-jalan"], en: "travel city walk outfit" },
+  { slug: "kondangan", name: "Kondangan", blurb: "Pernikahan, wisuda, acara adat", prompt: "Outfit kondangan atau acara adat", photo: byId(19794206), tags: ["kondangan", "wisuda"], en: "wedding guest formal kebaya batik" },
+  { slug: "santai", name: "Santai", blurb: "Akhir pekan, nongkrong, ngopi", prompt: "Outfit santai akhir pekan untuk nongkrong di kafe", photo: byId(37073965), tags: ["santai", "kencan", "olahraga"], en: "weekend casual cafe outfit" },
+  { slug: "statement", name: "Statement", blurb: "Berani dengan motif dan warna", prompt: "Outfit statement yang berani dengan warna dan motif", photo: byId(6682427), tags: ["statement", "berani", "streetwear"], en: "bold colorful streetwear" },
 ];
+
+export function categoryBySlug(slug: string): Category | undefined {
+  return CATEGORIES.find((c) => c.slug === slug);
+}
+
+/** Tautan menu kategori: halaman kategori yang sudah disiapkan (tanpa kuota). */
+export const categoryHref = (c: Category) => `/kategori/${c.slug}`;
 
 /** Contoh lookbook di halaman depan: setiap foto unik di halaman depan. */
 export type Look = { photo: Photo; judul: string; acara: string; atasan: string; bawahan: string; palet: string[]; q: string };
@@ -180,3 +191,37 @@ export const LOOKS: Look[] = [
   { photo: byId(34816619), judul: "Gamis gradasi biru", acara: "Kondangan", atasan: "Gamis gradasi biru ke putih", bawahan: "Satu potong dengan atasan", palet: ["#3E3A78", "#C9D3EA", "#F2EFF6"], q: "Outfit kondangan malam dengan gamis warna gradasi" },
   { photo: byId(33540663), judul: "Kebaya brokat & obi oranye", acara: "Wisuda", atasan: "Kebaya brokat putih", bawahan: "Kain songket merah", palet: ["#F3EEE8", "#D9772B", "#7A3B2E"], q: "Outfit wisuda kebaya brokat modern" },
 ];
+
+
+/** Outfit tambahan khusus halaman kategori (tidak tampil di lookbook halaman depan). */
+const CATEGORY_LOOKS: Look[] = [
+  { photo: byId(34738075), judul: "Rompi rajut & kargo hijau", acara: "Kuliah", atasan: "Rompi rajut di atas kaus putih", bawahan: "Celana kargo hijau zaitun", palet: ["#F3F1EA", "#6B7650", "#2A2A2A"], q: "Outfit kuliah cewek rompi rajut dan celana kargo" },
+  { photo: byId(18398430), judul: "Kaus krem & jeans", acara: "Kuliah", atasan: "Kaus krem pas badan", bawahan: "Jeans lurus biru", palet: ["#E3D5BE", "#4F6E91", "#F5F3EE"], q: "Outfit kuliah cowok kaus krem dan jeans" },
+  { photo: byId(7263129), judul: "Hoodie abu & jeans", acara: "Kuliah", atasan: "Hoodie abu-abu", bawahan: "Jeans biru gelap", palet: ["#9A9A98", "#2F3D55", "#F2F2EF"], q: "Outfit kuliah pagi hoodie abu untuk cowok" },
+  { photo: byId(31240956), judul: "Setelan blazer krem", acara: "Kerja", atasan: "Blazer krem dengan inner putih", bawahan: "Celana bahan krem senada", palet: ["#D9C7A7", "#F5F1EA", "#6B5B45"], q: "Outfit kerja berhijab setelan blazer krem" },
+  { photo: byId(10769396), judul: "Polo hitam & celana bahan", acara: "Kerja", atasan: "Kaus polo hitam", bawahan: "Celana bahan abu tua", palet: ["#1E1E1E", "#55575A", "#EDEBE6"], q: "Outfit kerja cowok smart casual polo hitam" },
+  { photo: byId(40529589), judul: "Kemeja putih & rok pensil", acara: "Kerja", atasan: "Kemeja putih rapi", bawahan: "Rok pensil hitam", palet: ["#F7F6F2", "#1C1C1C", "#B8A58A"], q: "Outfit interview kerja wanita kemeja putih dan rok pensil" },
+  { photo: byId(18136997), judul: "Kemeja batik & celana kain", acara: "Jalan-jalan", atasan: "Kemeja batik lengan pendek", bawahan: "Celana kain krem", palet: ["#7A4E32", "#E6D8BF", "#2B2B2B"], q: "Outfit jalan-jalan ke pantai pakai kemeja batik" },
+  { photo: byId(18053307), judul: "Kemeja biru & rok hitam", acara: "Jalan-jalan", atasan: "Kemeja biru muda longgar", bawahan: "Rok midi hitam", palet: ["#A9C1DA", "#1C1C1C", "#F4F2EC"], q: "Outfit jalan-jalan keliling kota kemeja biru dan rok" },
+  { photo: byId(16420839), judul: "Blazer abu & jeans", acara: "Jalan-jalan", atasan: "Blazer abu oversized", bawahan: "Jeans biru muda", palet: ["#8E8D8A", "#9DB2C8", "#F2F1EE"], q: "Outfit jalan-jalan di kota blazer abu dan jeans" },
+  { photo: byId(27721728), judul: "Kemeja & celana pendek putih", acara: "Jalan-jalan", atasan: "Kemeja putih lengan pendek", bawahan: "Celana pendek krem", palet: ["#F5F3EE", "#D8C7A8", "#6B5B45"], q: "Outfit liburan cowok kemeja dan celana pendek" },
+  { photo: byId(19794206), judul: "Beskap hitam & kain batik", acara: "Kondangan", atasan: "Beskap hitam", bawahan: "Kain batik cokelat", palet: ["#1C1C1C", "#7A4E32", "#C9A86A"], q: "Outfit kondangan adat Jawa untuk pria" },
+  { photo: byId(34885362), judul: "Jas & destar adat", acara: "Kondangan", atasan: "Jas hitam dengan kain samping", bawahan: "Celana bahan hitam", palet: ["#1C1C1C", "#7A2E2E", "#C9A86A"], q: "Outfit kondangan adat cowok dengan destar" },
+  { photo: byId(37073965), judul: "Kemeja longgar & topi", acara: "Santai", atasan: "Kemeja putih longgar", bawahan: "Celana hitam lurus", palet: ["#F4F2EC", "#1C1C1C", "#C9B79A"], q: "Outfit santai jalan sore kemeja longgar dan topi" },
+  { photo: byId(15369364), judul: "Kaus tie-dye & jeans", acara: "Santai", atasan: "Kaus tie-dye pink biru", bawahan: "Jeans biru", palet: ["#E7A9C4", "#8FB3D9", "#2F3D55"], q: "Outfit santai cowok kaus tie-dye" },
+  { photo: byId(7164499), judul: "Rajut hitam & celana bahan", acara: "Santai", atasan: "Sweater rajut hitam", bawahan: "Celana bahan hitam", palet: ["#1C1C1C", "#4A4A48", "#E8E4DC"], q: "Outfit ngopi malam cowok sweater rajut hitam" },
+  { photo: byId(6682427), judul: "Kimono bunga & hijab", acara: "Statement", atasan: "Kimono motif bunga oranye", bawahan: "Celana hitam", palet: ["#D9772B", "#F2D3A8", "#1C1C1C"], q: "Outfit statement berhijab dengan kimono motif bunga" },
+  { photo: byId(33606964), judul: "Kain garis biru", acara: "Statement", atasan: "Atasan kain motif garis biru", bawahan: "Celana hitam", palet: ["#2F5D9A", "#F2F1EE", "#1C1C1C"], q: "Outfit statement kain tradisional motif garis biru" },
+  { photo: byId(9637848), judul: "Kaus oversized & kaus kaki tinggi", acara: "Statement", atasan: "Kaus oversized hitam", bawahan: "Kaus kaki panjang putih dan sneakers", palet: ["#1C1C1C", "#F5F3EE", "#B3263A"], q: "Outfit streetwear cewek kaus oversized hitam" },
+  { photo: byId(9895848), judul: "Hoodie hitam total", acara: "Statement", atasan: "Hoodie hitam", bawahan: "Celana hitam dan sneakers putih", palet: ["#121212", "#3A3A3A", "#F5F5F2"], q: "Outfit streetwear cowok serba hitam" },
+];
+
+/** Contoh outfit yang termasuk kategori (dicocokkan dari nama acaranya). */
+export function looksIn(c: Category): Look[] {
+  return [...CATEGORY_LOOKS, ...LOOKS].filter((l) => c.tags.includes(l.acara.toLowerCase()));
+}
+
+/** Foto perpustakaan yang tag-nya cocok dengan kategori. */
+export function libraryIn(c: Category): Photo[] {
+  return LIBRARY.filter((p) => p.tags?.some((t) => c.tags.includes(t)));
+}
