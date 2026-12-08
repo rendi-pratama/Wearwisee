@@ -153,6 +153,14 @@ CREATE TABLE IF NOT EXISTS admin_logs (
 );
 CREATE INDEX IF NOT EXISTS idx_log_user ON admin_logs(user_id);
 
+-- Simpanan hasil API (foto Unsplash/Pexels, jawaban AI) agar klik berikutnya tidak memanggil API lagi.
+-- saved_at dalam milidetik (Date.now()).
+CREATE TABLE IF NOT EXISTS api_cache (
+  key      TEXT PRIMARY KEY,
+  value    TEXT NOT NULL,
+  saved_at INTEGER NOT NULL
+);
+
 -- Pengaturan yang bisa diubah admin tanpa restart (kuota gratis, biaya try-on, pengumuman).
 CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,

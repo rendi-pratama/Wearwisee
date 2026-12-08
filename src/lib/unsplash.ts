@@ -1,9 +1,10 @@
 import type { Photo } from "./photos";
 import type { PhotoHints } from "./pexels";
+import { cacheGet, cacheSet, DAY } from "./cache";
 
 /**
  * Pencarian foto lewat Unsplash API (gratis; mode demo 50 permintaan/jam).
- * Hemat kuota: satu permintaan per outfit, hasil disimpan di memori 6 jam,
+ * Hemat kuota: satu permintaan per kata kunci, hasil disimpan di database 7 hari (tetap ada setelah restart),
  * dan foto sisa dipakai ulang untuk galeri.
  */
 
@@ -16,8 +17,7 @@ type UnsplashPhoto = {
   user: { name: string };
 };
 
-const CACHE = new Map<string, { at: number; photos: Photo[] }>();
-const TTL = 6 * 60 * 60 * 1000;
+const TTL = 7 * DAY;
 /** Setelah kena batas 50/jam, berhenti memanggil API sampai waktu ini (pakai perpustakaan foto). */
 let pausedUntil = 0;
 
@@ -60,11 +60,14 @@ function toPhoto(p: UnsplashPhoto, fallbackAlt: string): Photo {
  */
 export async function searchUnsplash(query: string, hints: PhotoHints): Promise<Photo[] | null> {
   const key = process.env.UNSPLASH_ACCESS_KEY;
-  if (!key || Date.now() <= pausedUntil) return null;
+  if (!key) return null;
 
+  // Kata kunci + filter gender/hijab yang sama memakai hasil tersimpan: tidak ada permintaan API baru.
   const q = buildQuery(query, hints);
-  const cached = CACHE.get(q);
-  if (cached && Date.now() - cached.at < TTL) return cached.photos;
+  const cacheKey = { q, gender: hints.gender ?? null, hijab: Boolean(hints.hijab) };
+  const cached = cacheGet<Photo[]>("unsplash", cacheKey, TTL);
+  if (cached) return cached;
+  if (Date.now() <= pausedUntil) return null;
 
   try {
     const url = new URL("https://api.unsplash.com/search/photos");
@@ -94,7 +97,7 @@ export async function searchUnsplash(query: string, hints: PhotoHints): Promise<
       results = [...results.filter(covered), ...results.filter((p) => !covered(p))];
     }
     const photos = results.map((p) => toPhoto(p, query));
-    CACHE.set(q, { at: Date.now(), photos });
+    cacheSet("unsplash", cacheKey, photos);
     const left = res.headers.get("X-Ratelimit-Remaining");
     if (left !== null && Number(left) < 5) console.warn("[unsplash] sisa permintaan jam ini:", left);
     return photos;

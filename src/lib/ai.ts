@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { sampleRecommendation } from "./ai-sample";
+import { cacheGet, cacheSet, DAY } from "./cache";
 
 /* Bentuk jawaban AI. Claude dipaksa menjawab persis dalam struktur ini (structured outputs). */
 export const RecommendationSchema = z.object({
@@ -114,8 +115,24 @@ async function askClaude(input: FinderInput): Promise<Recommendation> {
 }
 
 /** Titik masuk utama: pilih Claude sungguhan atau jawaban contoh sesuai AI_MODE. */
+/** Kunci simpanan jawaban AI: isian yang sama (huruf besar/kecil & spasi diabaikan) = jawaban yang sama. */
+function aiCacheKey(input: FinderInput) {
+  const norm = (v?: string) => (v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  return { q: norm(input.query), a: norm(input.activity), s: norm(input.style), c: norm(input.color), m: norm(input.mood) };
+}
+
 export async function recommendOutfits(input: FinderInput): Promise<Recommendation> {
-  if (process.env.AI_MODE === "claude") return askClaude(input);
+  if (process.env.AI_MODE === "claude") {
+    // Pencarian tanpa foto disimpan 30 hari: pertanyaan yang sama tidak memakai token AI lagi.
+    // Pencarian dengan foto selalu ditanyakan ulang karena fotonya berbeda-beda.
+    if (input.image) return askClaude(input);
+    const key = aiCacheKey(input);
+    const cached = cacheGet<Recommendation>("ai", key, 30 * DAY);
+    if (cached) return cached;
+    const rec = await askClaude(input);
+    cacheSet("ai", key, rec);
+    return rec;
+  }
   // Jeda singkat agar tampilan loading tetap terlihat saat demo.
   await new Promise((r) => setTimeout(r, 900));
   return sampleRecommendation(input);

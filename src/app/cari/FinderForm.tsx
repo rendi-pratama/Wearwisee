@@ -324,6 +324,11 @@ export function FinderForm({ initialQuery, initialActivity, quota }: Props) {
           </div>
         )}
 
+        {!pending && state.status === "done" && state.reused && (
+          <p role="status" className="mb-6 rounded-[8px] border border-line px-4 py-3 text-[14px] text-sub">
+            Kamu pernah mencari ini, jadi hasilnya diambil dari riwayatmu. Kuota tidak terpakai
+          </p>
+        )}
         {!pending && state.status === "done" && <ResultView result={state.result} />}
 
         {!pending && state.status !== "done" && (

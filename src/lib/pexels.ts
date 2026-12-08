@@ -1,5 +1,6 @@
 import { LIBRARY, optimized, type Photo } from "./photos";
 import { searchUnsplash } from "./unsplash";
+import { cacheGet, cacheSet, DAY } from "./cache";
 
 type PexelsResponse = {
   photos: { alt: string; url: string; photographer: string; src: { large: string } }[];
@@ -101,9 +102,18 @@ export async function searchPhotos(query: string, count: number, opts: Options =
       url.searchParams.set("per_page", String(count + 6));
       url.searchParams.set("page", String(opts.page ?? 1));
       url.searchParams.set("orientation", "portrait");
-      const res = await fetch(url, { headers: { Authorization: key }, signal: AbortSignal.timeout(8000) });
-      if (res.ok) {
-        const data = (await res.json()) as PexelsResponse;
+      // Hasil per URL disimpan 7 hari agar pencarian yang sama tidak memanggil Pexels lagi.
+      let data = cacheGet<PexelsResponse>("pexels", url.toString(), 7 * DAY);
+      if (!data) {
+        const res = await fetch(url, { headers: { Authorization: key }, signal: AbortSignal.timeout(8000) });
+        if (res.ok) {
+          data = (await res.json()) as PexelsResponse;
+          cacheSet("pexels", url.toString(), data);
+        } else {
+          console.error("[pexels] HTTP", res.status);
+        }
+      }
+      if (data) {
         const picked = data.photos
           .filter((p) => !exclude.has(optimized(p.src.large)))
           .slice(0, count)
@@ -112,8 +122,6 @@ export async function searchPhotos(query: string, count: number, opts: Options =
           picked.forEach((p) => exclude.add(p.src));
           return picked;
         }
-      } else {
-        console.error("[pexels] HTTP", res.status);
       }
     } catch (err) {
       console.error("[pexels] gagal:", err);

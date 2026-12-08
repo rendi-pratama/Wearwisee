@@ -13,7 +13,7 @@ import type { SearchResult } from "@/components/ResultView";
 export type FinderState =
   | { status: "idle" }
   | { status: "error"; message: string; outOfQuota?: boolean }
-  | { status: "done"; result: SearchResult; quotaLeft: number; searchId: number };
+  | { status: "done"; result: SearchResult; quotaLeft: number; searchId: number; reused?: boolean };
 
 const FieldsSchema = z.object({
   query: z.string().trim().min(5, "Ceritakan kebutuhanmu minimal 5 karakter.").max(500, "Maksimal 500 karakter."),
@@ -83,6 +83,26 @@ export async function searchAction(_prev: FinderState, formData: FormData): Prom
       base64: Buffer.from(await file.arrayBuffer()).toString("base64"),
       mediaType: file.type as (typeof ALLOWED_TYPES)[number],
     };
+  }
+
+  // Pencarian yang persis sama (tanpa foto) sudah pernah kamu lakukan: tampilkan hasil tersimpan,
+  // tanpa memotong kuota dan tanpa memanggil AI atau API foto lagi.
+  if (!input.image) {
+    const prev = one<{ id: number; ai_result: string }>(
+      `SELECT id, ai_result FROM searches
+       WHERE user_id = ? AND had_image = 0 AND lower(trim(query_text)) = lower(trim(?))
+         AND IFNULL(activity, '') = ? AND IFNULL(style, '') = ? AND IFNULL(color, '') = ? AND IFNULL(mood, '') = ?
+       ORDER BY id DESC LIMIT 1`,
+      user.id,
+      input.query,
+      input.activity ?? "",
+      input.style ?? "",
+      input.color ?? "",
+      input.mood ?? "",
+    );
+    if (prev) {
+      return { status: "done", result: JSON.parse(prev.ai_result) as SearchResult, quotaLeft: user.quota, searchId: prev.id, reused: true };
+    }
   }
 
   // Potong kuota dulu (atomik). Jika habis, berhenti di sini.
