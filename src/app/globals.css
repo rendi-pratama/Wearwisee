@@ -109,18 +109,33 @@ body {
   outline-offset: 2px;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--bar) transparent;
+/* Di layer base supaya kelas lain (misalnya scrollbar tersembunyi di menu geser) tetap bisa menimpanya. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bar) transparent;
+  }
+  /* Isi grid boleh menyempit. Tanpa ini teks panjang (truncate) dan tabel mendorong halaman melebar di ponsel. */
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+/* Menu geser horizontal: scrollbar disembunyikan, ujung kanan memudar sebagai tanda masih ada isi. */
+.scroll-row {
+  scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .scroll-row {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
 }
 
 a {
   text-underline-offset: 3px;
-}
-
-/* Isi grid boleh menyempit. Tanpa ini teks panjang (truncate) dan tabel mendorong halaman melebar di ponsel. */
-.grid > * {
-  min-width: 0;
 }
 
 /* Ganti tema tanpa kedip warna transisi di seluruh halaman. */

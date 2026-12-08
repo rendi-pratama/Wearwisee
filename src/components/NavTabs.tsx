@@ -8,7 +8,7 @@ export function NavTabs({ tabs, label }: { tabs: { href: string; label: string }
   const path = usePathname();
   return (
     <nav className="mt-6 border-b border-line" aria-label={label}>
-      <ul className="flex gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] text-[13px] font-medium sm:gap-8">
+      <ul className="flex gap-6 scroll-row overflow-x-auto overflow-y-hidden pr-8 sm:pr-0 text-[13px] font-medium sm:gap-8">
         {tabs.map((t, i) => {
           const active = i === 0 ? path === t.href : path.startsWith(t.href);
           return (

@@ -34,7 +34,7 @@ export async function Navbar() {
         </form>
 
         <nav className="ml-auto flex items-center gap-0.5 text-[14px] text-sub sm:gap-1" aria-label="Akun">
-          <ThemeToggle />
+          <ThemeToggle className="hidden sm:flex" />
           {user?.role === "ADMIN" && (
             <Link href="/admin" className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-[8px] px-2.5 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
               <Icon name="grid" size={16} />
@@ -52,7 +52,7 @@ export async function Navbar() {
                 <Icon name="user" size={16} />
                 <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
               </Link>
-              <form action={logoutAction}>
+              <form action={logoutAction} className="hidden sm:block">
                 <button className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-[8px] px-2.5 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" aria-label="Keluar">
                   <Icon name="logout" size={16} />
                 </button>
@@ -69,7 +69,7 @@ export async function Navbar() {
 
       {/* Kategori acara */}
       <nav className="border-t border-line" aria-label="Kategori acara">
-        <ul className="container-page flex h-11 items-center gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] text-[14px] text-sub">
+        <ul className="container-page flex h-11 items-center gap-6 scroll-row overflow-x-auto overflow-y-hidden text-[14px] text-sub">
           <CategoryLinks items={CATEGORIES.map((c) => ({ name: c.name, href: categoryHref(c) }))} />
           <li className="ml-auto shrink-0">
             <Link href="/tryon" className="flex h-11 items-center font-medium text-ink transition-colors hover:text-soga">Coba pakai</Link>

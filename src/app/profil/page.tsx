@@ -25,6 +25,8 @@ function topCounts(values: (string | null | undefined)[], limit = 4) {
     .map(([label, value]) => ({ label, value }));
 }
 
+const QUICK = "!px-2 !text-[14px] sm:!px-5 sm:!text-[15px]";
+
 export default async function ProfilPage() {
   const user = await requireUser("/profil");
   const s = one<{ searches: number; searchesMonth: number; tryons: number; tryonsDone: number; spent: number; paid: number }>(
@@ -56,7 +58,7 @@ export default async function ProfilPage() {
     {
       label: "Sisa kuota",
       value: user.quota.toLocaleString("id-ID"),
-      note: empty ? "Kuota habis" : `Cukup untuk ${user.quota} pencarian atau ${Math.floor(user.quota / cost)} coba pakai`,
+      note: empty ? "Kuota habis" : `Setara ${Math.floor(user.quota / cost).toLocaleString("id-ID")} coba pakai`,
       warn: empty,
     },
     { label: "Pencarian", value: s.searches.toLocaleString("id-ID"), note: `${s.searchesMonth} bulan ini` },
@@ -65,7 +67,7 @@ export default async function ProfilPage() {
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8 sm:space-y-10">
       {pending.length > 0 && (
         <div className="rounded-[12px] border border-warn/40 px-5 py-4">
           <p className="text-[14px] font-medium">Pembayaran belum selesai</p>
@@ -86,23 +88,24 @@ export default async function ProfilPage() {
         {stats.map((st, i) => (
           <div
             key={st.label}
-            className={`flex flex-col gap-1 p-5 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
+            className={`flex flex-col gap-0.5 p-4 sm:gap-1 sm:p-5 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
           >
             <dt className="text-[13px] text-sub">{st.label}</dt>
-            <dd className={`font-display text-[28px] font-medium leading-tight tabular-nums ${st.warn ? "text-sale" : ""}`}>{st.value}</dd>
+            <dd className={`font-display text-[24px] sm:text-[28px] font-medium leading-tight tabular-nums ${st.warn ? "text-sale" : ""}`}>{st.value}</dd>
             <dd className={`text-[13px] ${st.warn ? "text-sale" : "text-muted"}`}>{st.note}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex flex-wrap gap-2">
-        <Link href="/cari" className="btn btn-primary">
-          <Icon name="search" size={16} />
+      {/* Di ponsel tiga tombol berjajar sama lebar, tanpa ikon, agar tidak turun ke baris kedua. */}
+      <div className="grid grid-cols-3 gap-2 sm:flex">
+        <Link href="/cari" className={`btn btn-primary ${QUICK}`}>
+          <Icon name="search" size={16} className="hidden sm:block" />
           Cari outfit
         </Link>
-        <Link href="/tryon" className="btn btn-secondary">Coba pakai</Link>
-        <Link href="/kuota" className={`btn ${empty ? "btn-primary" : "btn-secondary"}`}>
-          <Icon name="ticket" size={16} />
+        <Link href="/tryon" className={`btn btn-secondary ${QUICK}`}>Coba pakai</Link>
+        <Link href="/kuota" className={`btn ${empty ? "btn-primary" : "btn-secondary"} ${QUICK}`}>
+          <Icon name="ticket" size={16} className="hidden sm:block" />
           Beli kuota
         </Link>
       </div>
