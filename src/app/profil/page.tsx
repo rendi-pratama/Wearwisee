@@ -25,7 +25,7 @@ function topCounts(values: (string | null | undefined)[], limit = 4) {
     .map(([label, value]) => ({ label, value }));
 }
 
-const QUICK = "!px-2 !text-[14px] sm:!px-5 sm:!text-[15px]";
+const QUICK = "!px-2 sm:!px-5";
 
 export default async function ProfilPage() {
   const user = await requireUser("/profil");

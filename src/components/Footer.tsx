@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CATEGORIES, categoryHref } from "@/lib/photos";
-import { ThemeToggle } from "./ThemeToggle";
 
 const PAYMENTS = ["QRIS", "GoPay", "DANA", "ShopeePay", "Transfer bank"];
 
@@ -41,9 +40,8 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="container-page flex items-center justify-between gap-4 py-4 text-[13px] text-muted">
+        <div className="container-page py-6 text-[13px] text-muted">
           <p>© {new Date().getFullYear()} Wearwise</p>
-          <ThemeToggle withLabel className="flex text-sub" />
         </div>
       </div>
     </footer>

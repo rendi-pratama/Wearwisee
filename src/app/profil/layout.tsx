@@ -1,9 +1,6 @@
 import { requireUser } from "@/lib/session";
 import { tanggal } from "@/lib/format";
 import { NavTabs } from "@/components/NavTabs";
-import { Icon } from "@/components/Icon";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { logoutAction } from "@/app/(auth)/actions";
 
 const TABS = [
   { href: "/profil", label: "Ringkasan" },
@@ -27,29 +24,20 @@ export default async function ProfilLayout({ children }: { children: React.React
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-[22px] font-medium leading-7 sm:text-[28px] sm:leading-9">{user.name}</h1>
-          <dl className="mt-1 flex flex-wrap gap-x-6 text-[13px] sm:mt-2 sm:text-[14px]">
+          <dl className="mt-1 flex flex-wrap gap-x-4 text-[13px] sm:gap-x-6 sm:mt-2 sm:text-[14px]">
             <div className="flex gap-2">
               <dt className="sr-only">Email</dt>
               <dd className="truncate text-sub">{user.email}</dd>
             </div>
-            <div className="hidden gap-2 sm:flex">
+            <div className="flex gap-2">
               <dt className="text-muted">Bergabung</dt>
               <dd className="text-sub">{joined}</dd>
             </div>
           </dl>
         </div>
-        {/* Di ponsel, tema dan keluar pindah dari navbar ke sini agar header tidak sesak. */}
-        <div className="flex shrink-0 items-center text-sub sm:hidden">
-          <ThemeToggle />
-          <form action={logoutAction}>
-            <button className="flex h-10 w-10 items-center justify-center rounded-[8px] transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" aria-label="Keluar">
-              <Icon name="logout" size={16} />
-            </button>
-          </form>
-        </div>
       </div>
       <NavTabs tabs={TABS} label="Menu akun" />
-      <div className="mt-8">{children}</div>
+      <div className="mt-6 sm:mt-8">{children}</div>
     </div>
   );
 }

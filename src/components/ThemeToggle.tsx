@@ -10,7 +10,7 @@ const subscribe = (cb: () => void) => {
 };
 const isDark = () => document.documentElement.classList.contains("dark");
 
-export function ThemeToggle({ className = "", withLabel = false }: { className?: string; withLabel?: boolean }) {
+export function ThemeToggle() {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
 
   function toggle() {
@@ -32,10 +32,9 @@ export function ThemeToggle({ className = "", withLabel = false }: { className?:
       onClick={toggle}
       aria-label={dark ? "Pakai tema terang" : "Pakai tema gelap"}
       title={dark ? "Tema terang" : "Tema gelap"}
-      className={`${withLabel ? "-ml-2 gap-2 px-2" : "w-10 justify-center"} h-10 items-center rounded-[8px] transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97] ${className || "flex"}`}
+      className="nav-btn"
     >
       <Icon name={dark ? "sun" : "moon"} size={16} />
-      {withLabel && <span>{dark ? "Tema terang" : "Tema gelap"}</span>}
     </button>
   );
 }

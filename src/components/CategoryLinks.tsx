@@ -15,7 +15,7 @@ export function CategoryLinks({ items }: { items: { name: string; href: string }
             <Link
               href={c.href}
               aria-current={active ? "page" : undefined}
-              className={`flex h-11 items-center transition-colors hover:text-ink ${active ? "font-medium text-ink" : ""}`}
+              className={`flex h-10 items-center sm:h-11 transition-colors hover:text-ink ${active ? "font-medium text-ink" : ""}`}
             >
               {c.name}
             </Link>

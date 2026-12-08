@@ -222,8 +222,13 @@ a {
   .box {
     @apply rounded-[12px] border border-line bg-card;
   }
+  /* Ukuran komponen bertingkat: lebih ringkas di ponsel, ukuran normal mulai 640px.
+     Area tekan tidak di bawah 36px, dan teks input tetap 16px di ponsel agar iPhone tidak memperbesar halaman. */
+  .nav-btn {
+    @apply flex h-9 min-w-9 items-center justify-center gap-2 rounded-[8px] px-2 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97] sm:h-10 sm:min-w-10 sm:px-2.5;
+  }
   .btn {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[8px] px-5 text-[15px] font-medium transition-[background-color,border-color,color,transform] duration-[120ms] ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[8px] px-4 text-[14px] font-medium sm:h-11 sm:px-5 sm:text-[15px] transition-[background-color,border-color,color,transform] duration-[120ms] ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
   }
   /* Dipakai bersama .btn, contoh: class="btn btn-primary" */
   .btn-primary {
@@ -236,7 +241,7 @@ a {
     @apply border border-sale/30 bg-card text-sale hover:bg-[var(--card-hover)];
   }
   .field {
-    @apply w-full rounded-[8px] border border-line bg-card px-4 py-3 text-[15px] text-ink outline-none transition-colors duration-150 placeholder:text-muted hover:border-line-strong focus:border-soga;
+    @apply w-full rounded-[8px] border border-line bg-card px-3.5 py-2.5 text-[16px] text-ink sm:px-4 sm:py-3 sm:text-[15px] outline-none transition-colors duration-150 placeholder:text-muted hover:border-line-strong focus:border-soga;
   }
   .label {
     @apply mb-2 block text-[14px] font-medium text-ink;
