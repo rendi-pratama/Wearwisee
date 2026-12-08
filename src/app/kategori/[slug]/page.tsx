@@ -133,12 +133,12 @@ export default async function KategoriPage({ params, searchParams }: { params: P
             Belum ada foto untuk filter ini. <Link href={filterHref("semua")} className="link">Lihat semua</Link>
           </p>
         ) : (
-          <div className="mt-6 columns-2 gap-3 md:columns-3 lg:columns-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {gallery.map((p, i) => (
-              <figure key={p.src} className="rise mb-3 break-inside-avoid" style={{ "--i": i } as CSSProperties}>
+              <figure key={p.src} className="rise" style={{ "--i": i } as CSSProperties}>
                 <div className="relative overflow-hidden rounded-[8px] bg-mist">
                   <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="zoom-on-hover block overflow-hidden">
-                    <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
+                    <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />
                   </a>
                   <Link
                     href={tryonHref(p.src, `Inspirasi ${c.name.toLowerCase()}`)}

@@ -15,10 +15,10 @@ export function Footer() {
         </div>
         <div>
           <h2 className="text-[14px] font-medium">Acara</h2>
-          <ul className="mt-4 space-y-2 text-[14px] text-sub">
+          <ul className="mt-3 grid grid-cols-2 gap-x-4 text-[14px] text-sub sm:grid-cols-1">
             {CATEGORIES.map((c) => (
               <li key={c.slug}>
-                <Link href={categoryHref(c)} className="transition-colors hover:text-ink">
+                <Link href={categoryHref(c)} className="flex h-9 items-center transition-colors hover:text-ink">
                   {c.name}
                 </Link>
               </li>
@@ -27,11 +27,11 @@ export function Footer() {
         </div>
         <div>
           <h2 className="text-[14px] font-medium">Akun</h2>
-          <ul className="mt-4 space-y-2 text-[14px] text-sub">
-            <li><Link href="/daftar" className="transition-colors hover:text-ink">Daftar</Link></li>
-            <li><Link href="/login" className="transition-colors hover:text-ink">Masuk</Link></li>
-            <li><Link href="/profil" className="transition-colors hover:text-ink">Riwayat pencarian</Link></li>
-            <li><Link href="/kuota" className="transition-colors hover:text-ink">Beli kuota</Link></li>
+          <ul className="mt-3 text-[14px] text-sub">
+            <li><Link href="/daftar" className="flex h-9 items-center transition-colors hover:text-ink">Daftar</Link></li>
+            <li><Link href="/login" className="flex h-9 items-center transition-colors hover:text-ink">Masuk</Link></li>
+            <li><Link href="/profil" className="flex h-9 items-center transition-colors hover:text-ink">Riwayat pencarian</Link></li>
+            <li><Link href="/kuota" className="flex h-9 items-center transition-colors hover:text-ink">Beli kuota</Link></li>
           </ul>
         </div>
         <div>

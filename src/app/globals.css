@@ -17,16 +17,54 @@
   --ok: #15803d;
   --sale: #b42318; /* error */
   --warn: #92560a;
+  --line-strong: rgba(31, 27, 22, 0.2); /* garis saat hover/fokus */
+  --ring: rgba(31, 27, 22, 0.12); /* lingkar swatch warna */
+  --bar: #cfc6b8; /* batang grafik netral */
+  --bar-soft: #d9d1c4;
+  --shadow: rgba(31, 27, 22, 0.08);
+  --on-ink: #ffffff; /* teks di atas tombol utama */
+  --ink-hover: #3a342c;
+  --card-hover: #fdd6a5;
+  --card-muted: #645a4e; /* teks meta di atas kartu */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
-/* Di kartu oranye, teks meta sedikit digelapkan agar kontrasnya tetap di atas 4.5:1. */
+/*
+ * Tema gelap: lemari di malam hari. Latar cokelat hampir hitam, kartu kayu gelap,
+ * tinta krem, aksen soga dibuat lebih terang agar tetap terbaca.
+ * Dipakai saat <html class="dark">, atau mengikuti sistem kalau pengguna belum memilih.
+ */
+:root.dark {
+  --paper: #15120f;
+  --card: #2a2119;
+  --mist: #221c17;
+  --line: rgba(243, 233, 220, 0.1);
+  --ink: #f3ece2;
+  --sub: #c8bdaf;
+  --muted: #a1968a;
+  --soga: #e38b62;
+  --ok: #5cb87a;
+  --sale: #f07b6b;
+  --warn: #e0a454;
+  --line-strong: rgba(243, 233, 220, 0.22);
+  --ring: rgba(243, 233, 220, 0.18);
+  --bar: #5a4f44;
+  --bar-soft: #4a4138;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --on-ink: #15120f;
+  --ink-hover: #ddd4c8;
+  --card-hover: #36291e;
+  --card-muted: #b3a797;
+  color-scheme: dark;
+}
+
+/* Di kartu, teks meta memakai nada khusus agar kontrasnya tetap di atas 4.5:1. */
 .bg-card,
 .box,
 .field,
 .btn-secondary {
-  --muted: #645a4e;
+  --muted: var(--card-muted);
 }
 
 @theme inline {
@@ -41,6 +79,11 @@
   --color-ok: var(--ok);
   --color-sale: var(--sale);
   --color-warn: var(--warn);
+  --color-line-strong: var(--line-strong);
+  --color-ring: var(--ring);
+  --color-bar: var(--bar);
+  --color-bar-soft: var(--bar-soft);
+  --color-on-ink: var(--on-ink);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
   --ease-out: var(--ease);
@@ -58,7 +101,7 @@ body {
 
 ::selection {
   background: var(--soga);
-  color: #fff;
+  color: var(--paper);
 }
 
 :focus-visible {
@@ -68,11 +111,21 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cfc6b8 transparent;
+  scrollbar-color: var(--bar) transparent;
 }
 
 a {
   text-underline-offset: 3px;
+}
+
+/* Isi grid boleh menyempit. Tanpa ini teks panjang (truncate) dan tabel mendorong halaman melebar di ponsel. */
+.grid > * {
+  min-width: 0;
+}
+
+/* Ganti tema tanpa kedip warna transisi di seluruh halaman. */
+.theme-switching * {
+  transition: none !important;
 }
 
 /*
@@ -159,16 +212,16 @@ a {
   }
   /* Dipakai bersama .btn, contoh: class="btn btn-primary" */
   .btn-primary {
-    @apply bg-ink text-white hover:bg-[#3a342c];
+    @apply bg-ink text-on-ink hover:bg-[var(--ink-hover)];
   }
   .btn-secondary {
-    @apply border border-line bg-card text-ink hover:bg-[#fdd6a5];
+    @apply border border-line bg-card text-ink hover:bg-[var(--card-hover)];
   }
   .btn-danger {
-    @apply border border-sale/30 bg-card text-sale hover:bg-[#fdd6a5];
+    @apply border border-sale/30 bg-card text-sale hover:bg-[var(--card-hover)];
   }
   .field {
-    @apply w-full rounded-[8px] border border-line bg-card px-4 py-3 text-[15px] text-ink outline-none transition-colors duration-150 placeholder:text-muted hover:border-[rgba(31,27,22,0.2)] focus:border-soga;
+    @apply w-full rounded-[8px] border border-line bg-card px-4 py-3 text-[15px] text-ink outline-none transition-colors duration-150 placeholder:text-muted hover:border-line-strong focus:border-soga;
   }
   .label {
     @apply mb-2 block text-[14px] font-medium text-ink;

@@ -56,7 +56,7 @@ export default async function AdminPackages() {
             <input type="hidden" name="id" value={p.id} />
             <Fields p={p} />
             <label className="flex items-center gap-3 sm:col-span-2">
-              <input type="checkbox" name="is_active" defaultChecked={p.is_active === 1} className="h-5 w-5 accent-[#9a3b1b]" />
+              <input type="checkbox" name="is_active" defaultChecked={p.is_active === 1} className="h-5 w-5 accent-soga" />
               <span className="text-[14px]">Dijual (tampil di halaman beli kuota)</span>
             </label>
             <div className="sm:col-span-2">

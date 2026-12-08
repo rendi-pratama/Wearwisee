@@ -65,7 +65,7 @@ export default async function AdminTransactions({ searchParams }: { searchParams
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-[12px] border border-line bg-card">
+      <div className="relative overflow-x-auto rounded-[12px] border border-line bg-card">
         <table className="w-full min-w-[920px] text-left text-[14px]">
           <thead className="text-[13px] text-muted">
             <tr className="border-b border-line">

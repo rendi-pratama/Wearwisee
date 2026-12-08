@@ -81,7 +81,7 @@ export default async function HomePage() {
           </div>
           {/* Kartu contoh hasil bergerak sedikit lebih cepat, terasa melayang di atas foto */}
           <Parallax speed={-0.08} className="absolute inset-x-4 bottom-4 sm:inset-x-auto sm:-left-12 sm:bottom-8 sm:w-[320px]">
-            <figcaption className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
+            <figcaption className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_var(--shadow)]">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[13px] text-muted">Contoh hasil untuk {HERO_RESULT.acara.toLowerCase()}</span>
                 <PaletteStrip colors={HERO_RESULT.palet} />

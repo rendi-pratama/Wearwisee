@@ -42,7 +42,7 @@ export default async function SimulasiPage({ params }: { params: Promise<{ order
             <div className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-card">
               {METHODS.map((m, i) => (
                 <label key={m.value} className="flex cursor-pointer items-center gap-4 px-5 py-4 transition-colors hover:bg-mist has-[:checked]:bg-mist">
-                  <input type="radio" name="method" value={m.value} defaultChecked={i === 0} className="h-5 w-5 accent-[#9a3b1b]" />
+                  <input type="radio" name="method" value={m.value} defaultChecked={i === 0} className="h-5 w-5 accent-soga" />
                   <span>
                     <span className="block text-[15px] font-medium">{m.label}</span>
                     <span className="block text-[13px] text-muted">{m.note}</span>

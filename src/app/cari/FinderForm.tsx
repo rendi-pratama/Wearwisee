@@ -52,7 +52,7 @@ function FilterMenu({
       <div
         id={`menu-${id}`}
         hidden={!open}
-        className="absolute inset-x-0 top-full z-30 mt-2 rounded-[12px] border border-line bg-card p-4 shadow-[0_8px_24px_rgba(31,27,22,0.08)] sm:inset-x-auto sm:left-0 sm:w-[360px]"
+        className="absolute inset-x-0 top-full z-30 mt-2 rounded-[12px] border border-line bg-card p-4 shadow-[0_8px_24px_var(--shadow)] sm:inset-x-auto sm:left-0 sm:w-[360px]"
       >
         <div className="mb-3 flex items-center justify-between">
           <p className="text-[14px] font-medium">{label}</p>
@@ -128,7 +128,7 @@ export function FinderForm({ initialQuery, initialActivity, quota }: Props) {
 
   return (
     <div>
-      <form onSubmit={submit} className="box focus-within:border-[rgba(31,27,22,0.2)]">
+      <form onSubmit={submit} className="box focus-within:border-line-strong">
         <label htmlFor="query" className="sr-only">Ceritakan kebutuhanmu</label>
         <textarea
           ref={queryRef}
@@ -178,7 +178,7 @@ export function FinderForm({ initialQuery, initialActivity, quota }: Props) {
                       value={m.value}
                       checked={mood === m.value}
                       onChange={() => { setMood(m.value); setOpen(null); }}
-                      className="mt-1 h-4 w-4 accent-[#9a3b1b]"
+                      className="mt-1 h-4 w-4 accent-soga"
                     />
                     <span>
                       <span className="block text-[14px] font-medium">{m.value}</span>
@@ -214,7 +214,7 @@ export function FinderForm({ initialQuery, initialActivity, quota }: Props) {
                         className="peer sr-only"
                       />
                       <span
-                        className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-[rgba(31,27,22,0.12)] ring-inset transition-shadow peer-checked:ring-2 peer-checked:ring-soga peer-checked:ring-offset-2 peer-checked:ring-offset-card peer-focus-visible:outline-2 peer-focus-visible:outline-soga"
+                        className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-ring ring-inset transition-shadow peer-checked:ring-2 peer-checked:ring-soga peer-checked:ring-offset-2 peer-checked:ring-offset-card peer-focus-visible:outline-2 peer-focus-visible:outline-soga"
                         style={{ backgroundColor: c.hex }}
                       >
                         {checked && <Icon name="check" size={16} className={c.name === "Putih" || c.name === "Krem" ? "text-ink" : "text-white"} />}

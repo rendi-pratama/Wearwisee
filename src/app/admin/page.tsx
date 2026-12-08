@@ -119,7 +119,7 @@ export default async function AdminHome() {
                     {c.total > 0 ? rupiah(c.total) : ""}
                   </span>
                   <div
-                    className={`w-full max-w-20 rounded-t-[4px] ${current ? "bg-soga" : "bg-[#d9d1c4]"}`}
+                    className={`w-full max-w-20 rounded-t-[4px] ${current ? "bg-soga" : "bg-bar-soft"}`}
                     style={{ height: `${Math.max(1, (c.total / max) * 100)}%` }}
                     title={`${MONTHS[Number(m) - 1]} ${y}: ${rupiah(c.total)}`}
                   />

@@ -41,7 +41,7 @@ export default async function AdminSettings() {
           <ul className="divide-y divide-line">
             {systems.map((s) => (
               <li key={s.name} className="flex items-start gap-3 py-3 text-[14px]">
-                <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${!s.key ? "bg-sale" : s.ok ? "bg-ok" : "bg-[#cfc6b8]"}`} aria-hidden />
+                <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${!s.key ? "bg-sale" : s.ok ? "bg-ok" : "bg-bar"}`} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p>{s.name}</p>
                   <p className="text-[13px] text-muted">

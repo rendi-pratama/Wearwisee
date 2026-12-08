@@ -52,7 +52,7 @@ export default async function PembelianSaya({ searchParams }: { searchParams: SP
         <Link href="/kuota" className="btn btn-primary !h-9">Beli kuota</Link>
       </div>
 
-      <div className="overflow-x-auto rounded-[12px] border border-line bg-card">
+      <div className="relative overflow-x-auto rounded-[12px] border border-line bg-card">
         {rows.length === 0 ? (
           <Empty>{total === 0 ? "Belum ada pembelian" : "Tidak ada transaksi dengan status ini"}</Empty>
         ) : (

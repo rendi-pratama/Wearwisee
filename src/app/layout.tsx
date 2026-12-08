@@ -15,13 +15,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#15120f" },
+  ],
+  colorScheme: "light dark",
 };
+
+// Dijalankan sebelum halaman tampil supaya tidak berkedip putih saat tema gelap aktif.
+// Pilihan pengguna disimpan di localStorage; kalau belum memilih, ikuti pengaturan sistem.
+const THEME_SCRIPT = `(function(){try{var m=matchMedia('(prefers-color-scheme: dark)');var a=function(){var s=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',s?s==='dark':m.matches)};a();m.addEventListener('change',function(){a();dispatchEvent(new Event('themechange'))})}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${heading.variable} ${body.variable} h-full`}>
+    <html lang="id" className={`${heading.variable} ${body.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Navbar />
         <Announcement />

@@ -49,7 +49,7 @@ export function HowItWorks({ photos, result }: { photos: [Photo, Photo, Photo]; 
         </Parallax>
       </div>
       <Parallax speed={-0.06} className="absolute inset-x-4 bottom-6 sm:-left-10 sm:right-auto sm:w-[340px]">
-        <div className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
+        <div className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_var(--shadow)]">
           <p className="text-[13px] text-muted">Ceritakan kebutuhanmu</p>
           <p className="mt-2 text-[16px] leading-6">Presentasi tugas akhir di kampus, ingin rapi tapi tidak kaku</p>
           <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4 text-[13px]">
@@ -68,7 +68,7 @@ export function HowItWorks({ photos, result }: { photos: [Photo, Photo, Photo]; 
         </Parallax>
       </div>
       <Parallax speed={-0.06} className="absolute inset-x-4 bottom-6 sm:-left-10 sm:right-auto sm:w-[320px]">
-        <div className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
+        <div className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_var(--shadow)]">
           <p className="text-[14px] font-medium">Suasana hati</p>
           <div className="mt-2 rounded-[8px] bg-soga/10 px-3 py-2">
             <p className="text-[14px] font-medium text-soga">Percaya diri</p>
@@ -84,7 +84,7 @@ export function HowItWorks({ photos, result }: { photos: [Photo, Photo, Photo]; 
             ].map(([n, hex, on]) => (
               <span key={n as string} className="flex flex-col items-center gap-1 text-[12px] text-sub">
                 <span
-                  className={`h-8 w-8 rounded-full ring-inset ${on ? "ring-2 ring-soga ring-offset-2 ring-offset-card" : "ring-1 ring-[rgba(31,27,22,0.12)]"}`}
+                  className={`h-8 w-8 rounded-full ring-inset ${on ? "ring-2 ring-soga ring-offset-2 ring-offset-card" : "ring-1 ring-ring"}`}
                   style={{ backgroundColor: hex as string }}
                 />
                 {n as string}
@@ -102,7 +102,7 @@ export function HowItWorks({ photos, result }: { photos: [Photo, Photo, Photo]; 
         </Parallax>
       </div>
       <Parallax speed={-0.06} className="absolute inset-x-4 bottom-6 sm:-left-10 sm:right-auto sm:w-[320px]">
-        <div className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
+        <div className="rounded-[12px] border border-line bg-card p-5 shadow-[0_8px_24px_var(--shadow)]">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[13px] text-muted">Kombinasi 1 dari 3</span>
             <PaletteStrip colors={result.palet} />

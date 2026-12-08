@@ -65,7 +65,7 @@ export function TryonForm({ refSrc, judul, cost, quota }: { refSrc: string; judu
       </ul>
 
       <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-[8px] bg-mist p-3 text-[13px] leading-5 text-sub">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#9a3b1b]" />
+        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 shrink-0 accent-soga" />
         <span>
           Ini foto saya sendiri. Saya setuju foto ini diproses oleh layanan try-on pihak ketiga (Perfect Corp) dan dihapus dari
           Wearwise setelah 24 jam.

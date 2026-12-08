@@ -79,11 +79,11 @@ export function ResultView({ result }: { result: SearchResult }) {
         <section className="mt-12">
           <h3 className="heading text-[22px]">Inspirasi lain</h3>
           <p className="mt-1 text-[14px] text-sub">Foto dengan suasana serupa untuk referensi tambahan</p>
-          <div className="mt-6 columns-2 gap-3 md:columns-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {gallery.map((p, i) => (
-              <div key={p.src} className="rise relative mb-3 break-inside-avoid overflow-hidden rounded-[8px] bg-mist" style={{ "--i": i + 3 } as CSSProperties}>
+              <div key={p.src} className="rise relative overflow-hidden rounded-[8px] bg-mist" style={{ "--i": i + 3 } as CSSProperties}>
                 <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="zoom-on-hover block overflow-hidden">
-                  <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
+                  <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />
                 </a>
                 <Link
                   href={`/tryon?ref=${encodeURIComponent(p.src)}&judul=${encodeURIComponent("Inspirasi lain")}`}

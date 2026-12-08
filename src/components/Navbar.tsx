@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 import { CategoryLinks } from "./CategoryLinks";
 import { QuotaCount } from "./QuotaCount";
 import { SearchShortcut } from "./SearchShortcut";
+import { ThemeToggle } from "./ThemeToggle";
 
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -32,33 +33,34 @@ export async function Navbar() {
           <SearchShortcut target="nav-q" />
         </form>
 
-        <nav className="ml-auto flex items-center gap-1 text-[14px] text-sub" aria-label="Akun">
+        <nav className="ml-auto flex items-center gap-0.5 text-[14px] text-sub sm:gap-1" aria-label="Akun">
+          <ThemeToggle />
           {user?.role === "ADMIN" && (
-            <Link href="/admin" className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
+            <Link href="/admin" className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-[8px] px-2.5 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
               <Icon name="grid" size={16} />
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
           )}
           {user ? (
             <>
-              <Link href="/kuota" className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" title="Sisa kuota pencarian">
+              <Link href="/kuota" className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-[8px] px-2.5 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97] sm:px-3" title="Sisa kuota pencarian">
                 <Icon name="ticket" size={16} />
                 <QuotaCount value={user.quota} />
                 <span className="hidden sm:inline">kuota</span>
               </Link>
-              <Link href="/profil" className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
+              <Link href="/profil" className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-[8px] px-2.5 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
                 <Icon name="user" size={16} />
                 <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
               </Link>
               <form action={logoutAction}>
-                <button className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" aria-label="Keluar">
+                <button className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-[8px] px-2.5 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" aria-label="Keluar">
                   <Icon name="logout" size={16} />
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className="flex h-9 items-center rounded-[8px] px-3 transition-colors hover:text-ink">Masuk</Link>
+              <Link href="/login" className="flex h-10 items-center rounded-[8px] px-3 transition-colors hover:text-ink">Masuk</Link>
               <Link href="/daftar" className="btn btn-primary !h-9 !px-4 !text-[14px]">Daftar gratis</Link>
             </>
           )}

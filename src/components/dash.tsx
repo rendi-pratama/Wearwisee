@@ -40,7 +40,7 @@ export function RankList({ rows, empty }: { rows: { label: string; value: number
             <span className="tabular-nums text-sub">{r.value.toLocaleString("id-ID")}</span>
           </div>
           <div className="mt-2 h-1 rounded-[2px] bg-mist">
-            <div className={`h-1 rounded-[2px] ${i === 0 ? "bg-soga" : "bg-[#cfc6b8]"}`} style={{ width: `${(r.value / max) * 100}%` }} />
+            <div className={`h-1 rounded-[2px] ${i === 0 ? "bg-soga" : "bg-bar"}`} style={{ width: `${(r.value / max) * 100}%` }} />
           </div>
         </li>
       ))}

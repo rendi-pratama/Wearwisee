@@ -8,7 +8,7 @@ export function PaletteStrip({ colors, size = 12, label }: { colors: string[]; s
       {colors.map((c, i) => (
         <span
           key={c + i}
-          className="rounded-full ring-1 ring-[rgba(31,27,22,0.12)] ring-inset"
+          className="rounded-full ring-1 ring-ring ring-inset"
           style={{ backgroundColor: c, width: size, height: size }}
         />
       ))}

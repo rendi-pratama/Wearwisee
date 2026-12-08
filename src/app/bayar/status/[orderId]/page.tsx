@@ -10,10 +10,10 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 export const metadata = { title: "Status Pembayaran — Wearwise" };
 
 const COPY: Record<Transaction["status"], { title: string; text: string; icon: IconName; tone: string }> = {
-  PAID: { title: "Pembayaran berhasil", text: "Kuota sudah otomatis ditambahkan ke akunmu.", icon: "check", tone: "bg-ok text-white" },
-  PENDING: { title: "Menunggu pembayaran", text: "Selesaikan pembayaran. Halaman ini mengecek status otomatis setiap 5 detik.", icon: "clock", tone: "bg-warn text-white" },
+  PAID: { title: "Pembayaran berhasil", text: "Kuota sudah otomatis ditambahkan ke akunmu.", icon: "check", tone: "bg-ok text-paper" },
+  PENDING: { title: "Menunggu pembayaran", text: "Selesaikan pembayaran. Halaman ini mengecek status otomatis setiap 5 detik.", icon: "clock", tone: "bg-warn text-paper" },
   EXPIRED: { title: "Pembayaran kedaluwarsa", text: "Batas waktu pembayaran habis. Silakan buat pesanan baru.", icon: "clock", tone: "bg-mist text-muted" },
-  FAILED: { title: "Pesanan dibatalkan", text: "Pesanan ini dibatalkan atau ditolak. Silakan buat pesanan baru.", icon: "x", tone: "bg-sale text-white" },
+  FAILED: { title: "Pesanan dibatalkan", text: "Pesanan ini dibatalkan atau ditolak. Silakan buat pesanan baru.", icon: "x", tone: "bg-sale text-paper" },
 };
 
 export default async function StatusPage({ params }: { params: Promise<{ orderId: string }> }) {

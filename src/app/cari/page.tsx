@@ -47,7 +47,7 @@ export default async function CariPage({ searchParams }: { searchParams: SP }) {
             <Link
               key={r.id}
               href={`/riwayat/${r.id}`}
-              className="inline-flex h-9 max-w-[260px] items-center rounded-[8px] border border-line px-3 text-[13px] text-sub transition-[color,border-color,transform] duration-[120ms] ease-out hover:border-[rgba(31,27,22,0.2)] hover:text-ink active:scale-[0.97]"
+              className="inline-flex h-9 max-w-[260px] items-center rounded-[8px] border border-line px-3 text-[13px] text-sub transition-[color,border-color,transform] duration-[120ms] ease-out hover:border-line-strong hover:text-ink active:scale-[0.97]"
             >
               <span className="truncate">{r.query_text}</span>
             </Link>
