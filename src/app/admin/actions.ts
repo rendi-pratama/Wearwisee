@@ -22,6 +22,17 @@ export type ActionState = { ok?: string; error?: string; password?: string } | u
 
 const UserId = z.coerce.number().int().positive();
 
+/**
+ * Angka yang diketik bebas (hukum Postel): "Rp 15.000", "15.000", atau "15000" semuanya dibaca 15000.
+ * Hanya angka yang diambil; teks kosong dibiarkan kosong agar pesan "wajib diisi" tetap muncul.
+ */
+const looseInt = (schema: z.ZodNumber) =>
+  z.preprocess((v) => {
+    if (typeof v !== "string") return v;
+    const digits = v.replace(/[^0-9]/g, "");
+    return digits === "" ? undefined : Number(digits);
+  }, schema);
+
 function targetUser(id: number): User {
   const u = one<User>("SELECT * FROM users WHERE id = ?", id);
   if (!u) throw new Error("Pengguna tidak ditemukan");
@@ -38,7 +49,7 @@ function refreshUser(id: number) {
 const QuotaSchema = z.object({
   userId: UserId,
   mode: z.enum(["tambah", "kurangi", "setel"]),
-  amount: z.coerce.number({ message: "Isi jumlah kuota" }).int("Jumlah harus bilangan bulat").min(0).max(100000),
+  amount: looseInt(z.number({ message: "Isi jumlah kuota" }).int("Jumlah harus bilangan bulat").min(0).max(100000)),
   note: z.string().trim().max(120).optional(),
 });
 
@@ -165,8 +176,8 @@ export async function cancelTxAction(formData: FormData) {
 
 const PackageSchema = z.object({
   name: z.string().trim().min(2).max(40),
-  quota_amount: z.coerce.number().int().min(1).max(10000),
-  price: z.coerce.number().int().min(1000).max(10_000_000),
+  quota_amount: looseInt(z.number({ message: "Isi jumlah kuota" }).int().min(1).max(10000)),
+  price: looseInt(z.number({ message: "Isi harga" }).int().min(1000, "Harga minimal Rp1.000").max(10_000_000)),
   is_active: z.literal("on").optional(),
 });
 

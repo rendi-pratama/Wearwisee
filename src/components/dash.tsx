@@ -57,7 +57,7 @@ export function FilterLinks({ items, active }: { items: { key: string; label: st
           key={f.key}
           href={f.href}
           aria-current={active === f.key ? "page" : undefined}
-          className={`inline-flex h-8 items-center gap-2 rounded-[8px] border px-3 text-[13px] transition-colors ${
+          className={`inline-flex h-9 items-center gap-2 rounded-[8px] border px-3 text-[13px] transition-[color,background-color,border-color,transform] duration-[120ms] ease-out active:scale-[0.97] ${
             active === f.key ? "border-soga bg-soga/10 text-soga" : "border-line text-sub hover:text-ink"
           }`}
         >

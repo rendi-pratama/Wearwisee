@@ -16,7 +16,8 @@ export type FinderState =
   | { status: "done"; result: SearchResult; quotaLeft: number; searchId: number; reused?: boolean };
 
 const FieldsSchema = z.object({
-  query: z.string().trim().min(5, "Ceritakan kebutuhanmu minimal 5 karakter.").max(500, "Maksimal 500 karakter."),
+  // Spasi ganda dan baris kosong dirapikan, jadi "outfit  kondangan " sama dengan "outfit kondangan".
+  query: z.string().trim().transform((s) => s.replace(/\s+/g, " ")).pipe(z.string().min(5, "Ceritakan kebutuhanmu minimal 5 karakter.").max(500, "Maksimal 500 karakter.")),
   activity: z.string().trim().max(40).optional(),
   style: z.string().trim().max(40).optional(),
   color: z.string().trim().max(120).optional(),

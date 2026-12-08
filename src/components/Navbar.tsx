@@ -4,6 +4,8 @@ import { logoutAction } from "@/app/(auth)/actions";
 import { CATEGORIES, categoryHref } from "@/lib/photos";
 import { Icon } from "./Icon";
 import { CategoryLinks } from "./CategoryLinks";
+import { QuotaCount } from "./QuotaCount";
+import { SearchShortcut } from "./SearchShortcut";
 
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -22,30 +24,34 @@ export async function Navbar() {
             id="nav-q"
             name="q"
             placeholder="Cari outfit"
-            className="h-9 w-full rounded-[8px] border border-line bg-card pl-9 pr-3 text-[14px] outline-none transition-colors duration-150 placeholder:text-muted focus:border-soga"
+            className="peer h-10 w-full rounded-[8px] border border-line bg-card pl-9 pr-10 text-[14px] outline-none transition-colors duration-150 placeholder:text-muted focus:border-soga"
           />
+          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[4px] border border-line px-1.5 font-mono text-[12px] leading-5 text-muted peer-focus:hidden" title="Tekan / untuk mencari">
+            /
+          </kbd>
+          <SearchShortcut target="nav-q" />
         </form>
 
         <nav className="ml-auto flex items-center gap-1 text-[14px] text-sub" aria-label="Akun">
           {user?.role === "ADMIN" && (
-            <Link href="/admin" className="flex h-9 items-center gap-2 rounded-[8px] px-3 transition-colors hover:bg-mist hover:text-ink">
+            <Link href="/admin" className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
               <Icon name="grid" size={16} />
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
           )}
           {user ? (
             <>
-              <Link href="/kuota" className="flex h-9 items-center gap-2 rounded-[8px] px-3 transition-colors hover:bg-mist hover:text-ink" title="Sisa kuota pencarian">
+              <Link href="/kuota" className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" title="Sisa kuota pencarian">
                 <Icon name="ticket" size={16} />
-                <span className={`font-medium tabular-nums ${user.quota > 0 ? "text-ink" : "text-sale"}`}>{user.quota}</span>
+                <QuotaCount value={user.quota} />
                 <span className="hidden sm:inline">kuota</span>
               </Link>
-              <Link href="/profil" className="flex h-9 items-center gap-2 rounded-[8px] px-3 transition-colors hover:bg-mist hover:text-ink">
+              <Link href="/profil" className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]">
                 <Icon name="user" size={16} />
                 <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
               </Link>
               <form action={logoutAction}>
-                <button className="flex h-9 items-center gap-2 rounded-[8px] px-3 transition-colors hover:bg-mist hover:text-ink" aria-label="Keluar">
+                <button className="flex h-10 items-center gap-2 rounded-[8px] px-3 transition-[color,background-color,transform] duration-[120ms] ease-out hover:bg-mist hover:text-ink active:scale-[0.97]" aria-label="Keluar">
                   <Icon name="logout" size={16} />
                 </button>
               </form>
@@ -64,10 +70,10 @@ export async function Navbar() {
         <ul className="container-page flex h-11 items-center gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] text-[14px] text-sub">
           <CategoryLinks items={CATEGORIES.map((c) => ({ name: c.name, href: categoryHref(c) }))} />
           <li className="ml-auto shrink-0">
-            <Link href="/tryon" className="font-medium text-ink transition-colors hover:text-soga">Coba pakai</Link>
+            <Link href="/tryon" className="flex h-11 items-center font-medium text-ink transition-colors hover:text-soga">Coba pakai</Link>
           </li>
           <li className="shrink-0">
-            <Link href="/kuota" className="font-medium text-soga hover:underline">Beli kuota</Link>
+            <Link href="/kuota" className="flex h-11 items-center font-medium text-soga hover:underline">Beli kuota</Link>
           </li>
         </ul>
       </nav>

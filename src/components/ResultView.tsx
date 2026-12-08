@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Recommendation } from "@/lib/ai";
 import type { Photo } from "@/lib/photos";
@@ -33,7 +34,7 @@ export function ResultView({ result }: { result: SearchResult }) {
 
       <div className="mt-8 grid gap-x-6 gap-y-12 md:grid-cols-3">
         {rec.outfits.map((o, i) => (
-          <OutfitCard key={o.judul + i + (photos[i]?.[0]?.src ?? "")} photos={photos[i] ?? []} judul={o.judul}>
+          <OutfitCard key={o.judul + i + (photos[i]?.[0]?.src ?? "")} photos={photos[i] ?? []} judul={o.judul} index={i}>
             <h3 className="mt-4 text-[18px] font-medium leading-6">
               <span className="text-muted tabular-nums">{i + 1}. </span>
               {o.judul}
@@ -79,9 +80,9 @@ export function ResultView({ result }: { result: SearchResult }) {
           <h3 className="heading text-[22px]">Inspirasi lain</h3>
           <p className="mt-1 text-[14px] text-sub">Foto dengan suasana serupa untuk referensi tambahan</p>
           <div className="mt-6 columns-2 gap-3 md:columns-4">
-            {gallery.map((p) => (
-              <div key={p.src} className="relative mb-3 break-inside-avoid overflow-hidden rounded-[8px] bg-mist">
-                <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="block transition-opacity duration-150 hover:opacity-90">
+            {gallery.map((p, i) => (
+              <div key={p.src} className="rise relative mb-3 break-inside-avoid overflow-hidden rounded-[8px] bg-mist" style={{ "--i": i + 3 } as CSSProperties}>
+                <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="zoom-on-hover block overflow-hidden">
                   <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
                 </a>
                 <Link

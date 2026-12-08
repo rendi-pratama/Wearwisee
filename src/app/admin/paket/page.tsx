@@ -19,11 +19,11 @@ function Fields({ p }: { p?: Package }) {
       </div>
       <div>
         <label htmlFor={`quota-${id}`} className="label">Jumlah kuota</label>
-        <input id={`quota-${id}`} name="quota_amount" type="number" min={1} required defaultValue={p?.quota_amount} className="field tabular-nums" />
+        <input id={`quota-${id}`} name="quota_amount" type="text" inputMode="numeric" required defaultValue={p?.quota_amount} className="field tabular-nums" />
       </div>
       <div>
         <label htmlFor={`price-${id}`} className="label">Harga (Rp)</label>
-        <input id={`price-${id}`} name="price" type="number" min={1000} step={500} required defaultValue={p?.price} className="field tabular-nums" />
+        <input id={`price-${id}`} name="price" type="text" inputMode="numeric" placeholder="15.000" required defaultValue={p?.price} className="field tabular-nums" />
       </div>
     </>
   );

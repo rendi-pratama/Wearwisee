@@ -45,7 +45,7 @@ export function QuotaForm({ userId }: { userId: number }) {
       </div>
       <div className="flex gap-2">
         <label htmlFor="amount" className="sr-only">Jumlah kuota</label>
-        <input id="amount" name="amount" type="number" min={0} max={100000} required defaultValue={5} className="field !w-28 tabular-nums" />
+        <input id="amount" name="amount" type="text" inputMode="numeric" required defaultValue={5} className="field !w-28 tabular-nums" />
         <label htmlFor="note" className="sr-only">Catatan</label>
         <input id="note" name="note" maxLength={120} placeholder="Catatan, mis. bonus lomba" className="field" />
       </div>

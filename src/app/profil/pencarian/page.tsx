@@ -100,7 +100,7 @@ export default async function PencarianSaya({ searchParams }: { searchParams: SP
                 </Link>
                 <form action={deleteSearchAction}>
                   <input type="hidden" name="searchId" value={s.id} />
-                  <ConfirmButton confirm="Hapus pencarian ini dari riwayat? Kuota yang terpakai tidak kembali." className="!h-8 !px-2" >
+                  <ConfirmButton confirm="Hapus pencarian ini dari riwayat? Kuota yang terpakai tidak kembali." className="!h-10 !w-10 !px-0">
                     <Icon name="x" size={16} label="Hapus" />
                   </ConfirmButton>
                 </form>

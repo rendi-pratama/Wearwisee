@@ -67,6 +67,74 @@ a {
   text-underline-offset: 3px;
 }
 
+/*
+ * Gerak. Prinsip yang dipakai:
+ * - slow in & slow out: semua transisi memakai kurva --ease (cepat di awal, melambat di akhir)
+ * - snappy timing: 120ms untuk tekan/hover, 240ms untuk elemen yang muncul
+ * - follow through: hasil muncul bergiliran (.rise dengan --i sebagai urutan)
+ * - pose to pose: foto yang ditukar memudar dari pose lama ke pose baru (.swap)
+ * - squash: tombol dan kartu sedikit mengecil saat ditekan
+ * Semua dimatikan untuk pengguna yang memilih "kurangi gerak" di sistemnya.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes swap {
+  from {
+    opacity: 0.2;
+    transform: scale(1.02);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+    color: var(--soga);
+  }
+}
+.rise {
+  animation: rise 240ms var(--ease) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 60ms);
+}
+.swap {
+  animation: swap 200ms var(--ease) both;
+}
+.pop {
+  display: inline-block;
+  animation: pop 420ms var(--ease);
+}
+/* Antisipasi: foto di kartu sedikit membesar saat kursor mendekat, memberi tanda bisa diklik. */
+.zoom-on-hover img {
+  transition: transform 240ms var(--ease);
+}
+.zoom-on-hover:hover img {
+  transform: scale(1.03);
+}
+/* Area klik lebih besar dari tampilannya (Fitts): ikon kecil tetap mudah ditekan, terutama di ponsel. */
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 @layer components {
   .container-page {
     @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8;
@@ -79,7 +147,7 @@ a {
     @apply rounded-[12px] border border-line bg-card;
   }
   .btn {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[8px] px-5 text-[15px] font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[8px] px-5 text-[15px] font-medium transition-[background-color,border-color,color,transform] duration-[120ms] ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
   }
   /* Dipakai bersama .btn, contoh: class="btn btn-primary" */
   .btn-primary {

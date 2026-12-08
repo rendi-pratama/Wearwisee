@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { all, type Tryon } from "@/lib/db";
 import { tanggal } from "@/lib/format";
@@ -63,8 +64,8 @@ export default async function CobaPakaiSaya({ searchParams }: { searchParams: SP
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {rows.map((t) => (
-            <li key={t.id}>
+          {rows.map((t, i) => (
+            <li key={t.id} className="rise" style={{ "--i": i } as CSSProperties}>
               <Link href={`/tryon/${t.id}`} className="group block">
                 <div className="relative">
                   <img

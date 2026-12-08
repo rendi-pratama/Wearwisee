@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORIES, categoryBySlug, libraryIn, looksIn, type Photo } from "@/lib/photos";
@@ -90,9 +91,11 @@ export default async function KategoriPage({ params, searchParams }: { params: P
           <h2 className="heading text-[22px]">Outfit siap pakai</h2>
           <p className="mt-1 text-[14px] text-sub">Lengkap dengan atasan, bawahan, dan palet warnanya</p>
           <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {looks.map((l) => (
-              <li key={l.judul} className="flex flex-col">
-                <img src={l.photo.src} alt={l.photo.alt} loading="lazy" className="aspect-[4/5] w-full rounded-[12px] bg-mist object-cover" />
+            {looks.map((l, i) => (
+              <li key={l.judul} className="rise flex flex-col" style={{ "--i": i } as CSSProperties}>
+                <Link href={tryonHref(l.photo.src, l.judul)} className="zoom-on-hover block overflow-hidden rounded-[12px] bg-mist" aria-label={`Coba pakai ${l.judul}`}>
+                  <img src={l.photo.src} alt={l.photo.alt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                </Link>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <h3 className="text-[16px] font-medium">{l.judul}</h3>
                   <PaletteStrip colors={l.palet} size={12} />
@@ -131,10 +134,10 @@ export default async function KategoriPage({ params, searchParams }: { params: P
           </p>
         ) : (
           <div className="mt-6 columns-2 gap-3 md:columns-3 lg:columns-4">
-            {gallery.map((p) => (
-              <figure key={p.src} className="mb-3 break-inside-avoid">
+            {gallery.map((p, i) => (
+              <figure key={p.src} className="rise mb-3 break-inside-avoid" style={{ "--i": i } as CSSProperties}>
                 <div className="relative overflow-hidden rounded-[8px] bg-mist">
-                  <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="block transition-opacity duration-150 hover:opacity-90">
+                  <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="zoom-on-hover block overflow-hidden">
                     <img src={p.src} alt={p.alt} loading="lazy" className="w-full object-cover" />
                   </a>
                   <Link
