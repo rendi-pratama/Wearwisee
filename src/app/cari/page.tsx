@@ -6,7 +6,7 @@ import { FinderForm } from "./FinderForm";
 
 export const metadata = { title: "Cari Outfit — Wearwise" };
 
-type SP = Promise<{ q?: string; activity?: string; baru?: string }>;
+type SP = Promise<{ q?: string; query?: string; activity?: string; baru?: string }>;
 
 export default async function CariPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -56,7 +56,7 @@ export default async function CariPage({ searchParams }: { searchParams: SP }) {
       )}
 
       <div className="mt-6">
-        <FinderForm initialQuery={sp.q} initialActivity={sp.activity} quota={user.quota} />
+        <FinderForm initialQuery={sp.q ?? sp.query} initialActivity={sp.activity} quota={user.quota} />
       </div>
     </div>
   );
