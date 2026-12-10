@@ -19,8 +19,8 @@ export function ResultView({ result }: { result: SearchResult }) {
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="heading text-[24px] leading-[30px]">Rekomendasi untukmu</h2>
             {mode === "contoh" && (
-              <span className="badge bg-mist text-sub" title="AI_MODE=contoh: jawaban disiapkan, bukan dari AI sungguhan">
-                Mode contoh
+              <span className="badge bg-mist text-sub" title="Dirangkai dari kata kunci kalimatmu, foto dari Unsplash. Isi ANTHROPIC_API_KEY dan AI_MODE=claude untuk jawaban AI">
+                Tanpa AI
               </span>
             )}
           </div>

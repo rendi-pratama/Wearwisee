@@ -40,9 +40,9 @@ export function detectActivity(text: string): string | undefined {
   if (/wisuda/.test(t)) return "wisuda";
   if (/kerja|kantor|meeting|rapat|magang/.test(t)) return "kerja";
   if (/kuliah|kampus|kelas|presentasi|sekolah/.test(t)) return "kuliah";
-  if (/olahraga|gym|lari|jogging/.test(t)) return "olahraga";
-  if (/date|pacar|kencan/.test(t)) return "kencan";
-  if (/jalan-jalan|liburan|traveling|wisata/.test(t)) return "jalan-jalan";
+  if (/olahraga|gym|\blari\b|jogging|\bbola\b|futsal|basket|badminton|voli|renang|yoga|sepeda|senam|tenis/.test(t)) return "olahraga";
+  if (/\bdate\b|pacar|kencan|makan malam|dinner|romantis/.test(t)) return "kencan";
+  if (/jalan-jalan|liburan|traveling|wisata|pantai|gunung|mendaki|hiking/.test(t)) return "jalan-jalan";
   if (/ngopi|nongkrong|weekend|akhir pekan|kafe|santai/.test(t)) return "santai";
   return undefined;
 }

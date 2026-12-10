@@ -8,6 +8,7 @@ import { searchPhotos, type PhotoHints } from "@/lib/pexels";
 import { consumeQuota, refundQuota } from "@/lib/quota";
 import { getCurrentUser } from "@/lib/session";
 import { detectActivity, MAX_COLORS } from "@/lib/options";
+import { FEMALE_RE, HIJAB_RE, MALE_RE } from "@/lib/ai-sample";
 import type { SearchResult } from "@/components/ResultView";
 
 export type FinderState =
@@ -31,8 +32,8 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 function buildHints(input: FinderInput): PhotoHints {
   const text = input.query.toLowerCase();
   const activity = input.activity?.toLowerCase() ?? detectActivity(text);
-  const gender = /\b(cowok|pria|laki|mas)\b/.test(text) ? "pria" : /\b(cewek|wanita|perempuan|mbak)\b/.test(text) ? "wanita" : undefined;
-  const hijab = /hijab|jilbab|kerudung|berhijab/.test(text);
+  const hijab = HIJAB_RE.test(text);
+  const gender = FEMALE_RE.test(text) ? "wanita" : MALE_RE.test(text) ? "pria" : undefined;
   return {
     activity,
     gender: hijab && !gender ? "wanita" : gender,
