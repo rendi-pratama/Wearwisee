@@ -39,6 +39,8 @@ export type Transaction = {
   status: TxStatus;
   payment_type: string | null;
   paid_at: string | null;
+  /** Kapan QR simulasi dibuka di HP (null = belum discan). */
+  qris_scanned_at: string | null;
   created_at: string;
 };
 
@@ -173,6 +175,10 @@ function migrate(conn: DatabaseSync) {
   const cols = conn.prepare("PRAGMA table_info(users)").all() as { name: string }[];
   if (!cols.some((c) => c.name === "is_blocked")) {
     conn.exec("ALTER TABLE users ADD COLUMN is_blocked INTEGER NOT NULL DEFAULT 0");
+  }
+  const txCols = conn.prepare("PRAGMA table_info(transactions)").all() as { name: string }[];
+  if (!txCols.some((c) => c.name === "qris_scanned_at")) {
+    conn.exec("ALTER TABLE transactions ADD COLUMN qris_scanned_at TEXT");
   }
 }
 
