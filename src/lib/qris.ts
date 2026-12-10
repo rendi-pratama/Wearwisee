@@ -24,13 +24,22 @@ export function qrisTokenOk(orderId: string, token: string): boolean {
 
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
-/** Alamat IPv4 laptop di jaringan Wi-Fi, agar HP bisa membuka tautan. Utamakan 192.168.x.x. */
+/** Adapter jaringan virtual (VirtualBox, VMware, WSL/Hyper-V, VPN, Docker): HP tidak bisa menjangkaunya. */
+const VIRTUAL = /virtual|vmware|vbox|vethernet|hyper-v|wsl|docker|vpn|tailscale|zerotier|hamachi|loopback|bluetooth/i;
+
+/**
+ * Alamat IPv4 laptop di jaringan Wi-Fi/LAN, agar HP bisa membuka tautan.
+ * Urutan: adapter bernama Wi-Fi/WLAN, lalu Ethernet, lalu adapter asli lain; 192.168.56.x (VirtualBox) dilewati.
+ */
 function lanAddress(): string | null {
-  const all = Object.values(networkInterfaces())
-    .flat()
-    .filter((n): n is NonNullable<typeof n> => Boolean(n) && n!.family === "IPv4" && !n!.internal)
-    .map((n) => n.address);
-  return all.find((a) => a.startsWith("192.168.")) ?? all.find((a) => a.startsWith("10.")) ?? all[0] ?? null;
+  const all = Object.entries(networkInterfaces())
+    .flatMap(([name, list]) => (list ?? []).map((n) => ({ name, ...n })))
+    .filter((n) => n.family === "IPv4" && !n.internal && !n.address.startsWith("169.254."))
+    .filter((n) => !VIRTUAL.test(n.name) && !n.address.startsWith("192.168.56."));
+  const rank = (n: { name: string; address: string }) =>
+    (/wi-?fi|wlan|wireless/i.test(n.name) ? 0 : /ethernet|^eth|^en/i.test(n.name) ? 1 : 2) * 10 +
+    (n.address.startsWith("192.168.") ? 0 : n.address.startsWith("10.") ? 1 : 2);
+  return all.sort((a, b) => rank(a) - rank(b))[0]?.address ?? null;
 }
 
 /**
