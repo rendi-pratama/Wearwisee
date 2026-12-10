@@ -76,7 +76,8 @@ const ERROR_TEXT: Record<string, string> = {
   exceed_max_filesize: "Foto terlalu besar. Maksimal 10 MB dan sisi terpanjang 4096 piksel.",
   error_invalid_ref: "Foto Outfit tidak bisa dipakai. Pilih Outfit lain.",
   error_apply_region_mismatch: "Bagian baju di foto Outfit tidak cocok dengan fotomu. Coba Outfit lain atau foto seluruh badan.",
-  error_nsfw_content_detected: "Hasil ditolak oleh filter keamanan.",
+  error_nsfw_content_detected:
+    "Ditolak filter keamanan Perfect Corp karena fotomu atau foto Outfit dinilai terlalu terbuka. Coba Outfit yang lebih tertutup atau fotomu dengan pakaian yang menutup bahu. Kuota dikembalikan.",
   error_editing_failed: "Hasil terlalu mirip foto asli. Coba Outfit yang lebih berbeda.",
   error_download_image: "Foto Outfit gagal diunduh oleh layanan Try-ON. Coba Outfit lain.",
 };
