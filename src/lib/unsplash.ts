@@ -22,6 +22,14 @@ const TTL = 7 * DAY;
 let pausedUntil = 0;
 
 const MALE = /\b(man|men|boy|boys|male|guy|gentleman|groom|his)\b/i;
+/**
+ * Pakaian minim yang hampir pasti ditolak filter keamanan Perfect Corp saat dicoba pakai.
+ * Foto yang deskripsinya menyebut ini tidak ditampilkan sama sekali.
+ */
+const REVEALING =
+  /(topless|shirtless|bare[- ]?chest(ed)?|bare[- ]?back|bikinis?|swim ?suits?|swimwear|bathing ?suits?|lingerie|underwear|bras?|sports? bras?|bralettes?|nude|naked|thongs?|panties|boxers|briefs)|telanjang|pakaian dalam|baju renang/i;
+const modest = (text: string) => !REVEALING.test(text);
+
 const HIJAB = /\b(hijab|hijabs|headscarf|headscarves|jilbab|veil|muslim|abaya)\b/i;
 const FEMALE = /\b(woman|women|girl|girls|female|lady|ladies|bride|her|hijab)\b/i;
 
@@ -66,7 +74,8 @@ export async function searchUnsplash(query: string, hints: PhotoHints): Promise<
   const q = buildQuery(query, hints);
   const cacheKey = { q, gender: hints.gender ?? null, hijab: Boolean(hints.hijab) };
   const cached = cacheGet<Photo[]>("unsplash", cacheKey, TTL);
-  if (cached) return cached;
+  // Disaring juga saat dibaca: hasil lama di cache dibuat sebelum penyaring ini ada.
+  if (cached) return cached.filter((p) => modest(p.alt));
   if (Date.now() <= pausedUntil) return null;
 
   try {
@@ -90,7 +99,7 @@ export async function searchUnsplash(query: string, hints: PhotoHints): Promise<
       return null;
     }
     const data = (await res.json()) as { results: UnsplashPhoto[] };
-    let results = data.results.filter((p) => genderOk(p, hints));
+    let results = data.results.filter((p) => genderOk(p, hints) && modest(`${p.alt_description ?? ""} ${p.description ?? ""}`));
     if (hints.hijab) {
       // Foto yang deskripsinya menyebut hijab didahulukan; sisanya tetap jadi cadangan galeri.
       const covered = (p: UnsplashPhoto) => HIJAB.test(`${p.alt_description ?? ""} ${p.description ?? ""}`);
@@ -117,7 +126,8 @@ export async function searchUnsplashDirect(query: string, count = 24): Promise<P
 
   const cacheKey = { direct: query.toLowerCase(), count };
   const cached = cacheGet<Photo[]>("unsplash-direct", cacheKey, TTL);
-  if (cached) return cached;
+  // Disaring juga saat dibaca: hasil lama di cache dibuat sebelum penyaring ini ada.
+  if (cached) return cached.filter((p) => modest(p.alt));
   if (Date.now() <= pausedUntil) return null;
 
   try {
@@ -140,7 +150,7 @@ export async function searchUnsplashDirect(query: string, count = 24): Promise<P
       return null;
     }
     const data = (await res.json()) as { results: UnsplashPhoto[] };
-    const photos = data.results.map((p) => toPhoto(p, query));
+    const photos = data.results.filter((p) => modest(`${p.alt_description ?? ""} ${p.description ?? ""}`)).map((p) => toPhoto(p, query));
     cacheSet("unsplash-direct", cacheKey, photos);
     return photos;
   } catch (err) {
