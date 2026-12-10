@@ -106,3 +106,45 @@ export async function searchUnsplash(query: string, hints: PhotoHints): Promise<
     return null;
   }
 }
+
+/**
+ * Pencarian langsung: kalimat pengguna dikirim apa adanya ke Unsplash dengan bahasa Indonesia (lang=id),
+ * tanpa ditafsirkan. Dipakai saat AI tidak aktif. Null = Unsplash tidak bisa dipakai saat ini.
+ */
+export async function searchUnsplashDirect(query: string, count = 24): Promise<Photo[] | null> {
+  const key = process.env.UNSPLASH_ACCESS_KEY;
+  if (!key) return null;
+
+  const cacheKey = { direct: query.toLowerCase(), count };
+  const cached = cacheGet<Photo[]>("unsplash-direct", cacheKey, TTL);
+  if (cached) return cached;
+  if (Date.now() <= pausedUntil) return null;
+
+  try {
+    const url = new URL("https://api.unsplash.com/search/photos");
+    url.searchParams.set("query", query);
+    url.searchParams.set("lang", "id");
+    url.searchParams.set("per_page", String(Math.min(count, 30)));
+    url.searchParams.set("content_filter", "high");
+    const res = await fetch(url, {
+      headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.status === 403 || res.status === 429) {
+      pausedUntil = Date.now() + 10 * 60 * 1000;
+      console.warn("[unsplash] batas permintaan tercapai");
+      return null;
+    }
+    if (!res.ok) {
+      console.error("[unsplash] HTTP", res.status);
+      return null;
+    }
+    const data = (await res.json()) as { results: UnsplashPhoto[] };
+    const photos = data.results.map((p) => toPhoto(p, query));
+    cacheSet("unsplash-direct", cacheKey, photos);
+    return photos;
+  } catch (err) {
+    console.error("[unsplash] gagal:", err);
+    return null;
+  }
+}

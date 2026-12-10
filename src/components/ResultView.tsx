@@ -7,17 +7,24 @@ import { OutfitCard } from "./OutfitCard";
 import { PaletteStrip } from "./PaletteStrip";
 
 /** `mode` dan `gallery` dicatat sejak versi ini; pencarian lama tidak memilikinya. */
-export type SearchResult = { rec: Recommendation; photos: Photo[][]; gallery?: Photo[]; mode?: "contoh" | "claude" };
+export type SearchResult = { rec: Recommendation; photos: Photo[][]; gallery?: Photo[]; mode?: "contoh" | "claude" | "unsplash" };
 
 /** Tampilan hasil rekomendasi bergaya lookbook. Dipakai di halaman Cari dan Riwayat. */
 export function ResultView({ result }: { result: SearchResult }) {
   const { rec, photos, gallery, mode } = result;
+  // Pencarian langsung ke Unsplash: hanya foto, tanpa rangkaian outfit.
+  const direct = rec.outfits.length === 0;
   return (
     <div>
       <div className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="heading text-[24px] leading-[30px]">Rekomendasi untukmu</h2>
+            <h2 className="heading text-[24px] leading-[30px]">{direct ? "Hasil pencarian" : "Rekomendasi untukmu"}</h2>
+            {mode === "unsplash" && (
+              <span className="badge bg-mist text-sub" title="Kalimatmu dikirim apa adanya ke pencarian Unsplash">
+                Langsung dari Unsplash
+              </span>
+            )}
             {mode === "contoh" && (
               <span className="badge bg-mist text-sub" title="Dirangkai dari kata kunci kalimatmu, foto dari Unsplash. Isi ANTHROPIC_API_KEY dan AI_MODE=claude untuk jawaban AI">
                 Tanpa AI
@@ -26,12 +33,15 @@ export function ResultView({ result }: { result: SearchResult }) {
           </div>
           <p className="mt-2 text-[15px] leading-[24px] text-sub">{rec.ringkasan}</p>
         </div>
-        <div className="shrink-0">
-          <PaletteStrip colors={rec.palet_warna.map((w) => w.hex)} size={20} label={`Palet warna: ${rec.palet_warna.map((w) => w.nama).join(", ")}`} />
-          <p className="mt-2 text-[12px] text-muted">{rec.palet_warna.map((w) => w.nama).join(", ")}</p>
-        </div>
+        {rec.palet_warna.length > 0 && (
+          <div className="shrink-0">
+            <PaletteStrip colors={rec.palet_warna.map((w) => w.hex)} size={20} label={`Palet warna: ${rec.palet_warna.map((w) => w.nama).join(", ")}`} />
+            <p className="mt-2 text-[12px] text-muted">{rec.palet_warna.map((w) => w.nama).join(", ")}</p>
+          </div>
+        )}
       </div>
 
+      {!direct && (
       <div className="mt-8 grid gap-x-6 gap-y-12 md:grid-cols-3">
         {rec.outfits.map((o, i) => (
           <OutfitCard key={o.judul + i + (photos[i]?.[0]?.src ?? "")} photos={photos[i] ?? []} judul={o.judul} index={i}>
@@ -63,6 +73,9 @@ export function ResultView({ result }: { result: SearchResult }) {
         ))}
       </div>
 
+      )}
+
+      {rec.tips.length > 0 && (
       <div className="mt-12 rounded-[12px] border border-line bg-card p-6">
         <h3 className="text-[15px] font-medium">Tips</h3>
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
@@ -74,19 +87,24 @@ export function ResultView({ result }: { result: SearchResult }) {
           ))}
         </ul>
       </div>
+      )}
 
       {gallery && gallery.length > 0 && (
-        <section className="mt-12">
-          <h3 className="heading text-[22px]">Inspirasi lain</h3>
-          <p className="mt-1 text-[14px] text-sub">Foto dengan suasana serupa untuk referensi tambahan</p>
+        <section className={direct ? "mt-8" : "mt-12"}>
+          {!direct && (
+            <>
+              <h3 className="heading text-[22px]">Inspirasi lain</h3>
+              <p className="mt-1 text-[14px] text-sub">Foto dengan suasana serupa untuk referensi tambahan</p>
+            </>
+          )}
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {gallery.map((p, i) => (
-              <div key={p.src} className="rise relative overflow-hidden rounded-[8px] bg-mist" style={{ "--i": i + 3 } as CSSProperties}>
+              <div key={p.src} className="rise relative overflow-hidden rounded-[8px] bg-mist" style={{ "--i": direct ? i : i + 3 } as CSSProperties}>
                 <a href={p.page} target="_blank" rel="noreferrer" title={`${p.alt} (buka sumber foto)`} className="zoom-on-hover block overflow-hidden">
                   <img src={p.src} alt={p.alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />
                 </a>
                 <Link
-                  href={`/tryon?ref=${encodeURIComponent(p.src)}&judul=${encodeURIComponent("Inspirasi lain")}`}
+                  href={`/tryon?ref=${encodeURIComponent(p.src)}&judul=${encodeURIComponent(direct ? "Hasil pencarian" : "Inspirasi lain")}`}
                   className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-[8px] bg-card/95 px-2.5 py-1.5 text-[12px] font-medium text-ink shadow-sm transition-colors hover:bg-card"
                 >
                   <Icon name="user" size={14} />

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AiError, recommendOutfits, type FinderInput } from "@/lib/ai";
 import { one } from "@/lib/db";
 import { searchPhotos, type PhotoHints } from "@/lib/pexels";
+import { searchUnsplashDirect } from "@/lib/unsplash";
 import { consumeQuota, refundQuota } from "@/lib/quota";
 import { getCurrentUser } from "@/lib/session";
 import { detectActivity, MAX_COLORS } from "@/lib/options";
@@ -47,6 +48,63 @@ function buildHints(input: FinderInput): PhotoHints {
 /** Ubah string kosong jadi undefined supaya field opsional tidak dikirim ke AI. */
 function opt(v: FormDataEntryValue | null): string | undefined {
   return typeof v === "string" && v.trim() !== "" ? v : undefined;
+}
+
+/** Kata yang menandakan kalimat sudah membicarakan pakaian. Kalau belum ada, "outfit" ditambahkan agar fotonya tentang pakaian. */
+const CLOTHING = /outfit|baju|pakaian|busana|fashion|style|gaya|kaos|kaus|kemeja|dress|gaun|celana|rok|jaket|hijab|gamis|kebaya|batik|jersey|sepatu/i;
+
+/**
+ * Tanpa AI: kalimat pengguna dikirim apa adanya ke Unsplash (bahasa Indonesia), ditambah pilihan filter.
+ * Null = Unsplash tidak bisa dipakai, pemanggil beralih ke rangkaian outfit cadangan.
+ */
+async function directSearch(input: FinderInput): Promise<SearchResult | { error: string } | null> {
+  const parts = [input.query, input.style, input.color, input.mood].filter(Boolean) as string[];
+  let q = parts.join(" ");
+  if (!CLOTHING.test(q)) q += " outfit";
+  const photos = await searchUnsplashDirect(q, 24);
+  if (photos === null) return null;
+  if (photos.length === 0) return { error: "Unsplash tidak menemukan foto untuk kalimat itu. Coba kata lain. Kuota tidak terpotong." };
+  return {
+    rec: { ringkasan: `Hasil Unsplash untuk "${q}"`, palet_warna: [], outfits: [], tips: [] },
+    photos: [],
+    gallery: photos,
+    mode: "unsplash",
+  };
+}
+
+/** Rangkaian outfit + foto per outfit: dari Claude (AI_MODE=claude), atau cadangan tanpa AI. */
+async function recommend(input: FinderInput): Promise<SearchResult | { error: string }> {
+  let rec;
+  try {
+    rec = await recommendOutfits(input);
+  } catch (err) {
+    if (!(err instanceof AiError)) console.error("[cari] error tak terduga:", err);
+    return { error: err instanceof AiError ? err.message : "Terjadi kesalahan. Kuota tidak terpotong, silakan coba lagi." };
+  }
+
+  // Foto inspirasi: 4 per outfit + 8 untuk galeri, tanpa foto berulang dalam satu hasil.
+  const hints = buildHints(input);
+  const used = new Set<string>();
+  const photos = [];
+  for (const [i, o] of rec.outfits.entries()) {
+    photos.push(
+      await searchPhotos(o.kata_kunci_gambar, 4, {
+        hints: { ...hints, outfit: `${o.judul} ${o.atasan} ${o.bawahan} ${o.alas_kaki}` },
+        exclude: used,
+        seed: i,
+        needOne: true,
+      }),
+    );
+  }
+  // Galeri hanya berisi foto yang benar-benar relevan; bisa kurang dari 8, atau kosong.
+  const gallery = await searchPhotos(rec.outfits[0]?.kata_kunci_gambar ?? "outfit", 8, {
+    hints,
+    exclude: used,
+    seed: 9,
+    page: 2,
+    minScore: 5,
+  });
+  return { rec, photos, gallery, mode: process.env.AI_MODE === "claude" ? "claude" : "contoh" };
 }
 
 export async function searchAction(_prev: FinderState, formData: FormData): Promise<FinderState> {
@@ -93,42 +151,13 @@ export async function searchAction(_prev: FinderState, formData: FormData): Prom
     return { status: "error", message: "Kuota pencarianmu sudah habis.", outOfQuota: true };
   }
 
-  let rec;
-  try {
-    rec = await recommendOutfits(input);
-  } catch (err) {
-    // AI gagal = pengguna tidak dapat hasil, jadi kuota dikembalikan.
+  const result = await (process.env.AI_MODE === "claude" ? null : directSearch(input)) ?? (await recommend(input));
+  if ("error" in result) {
+    // Tidak ada hasil = kuota dikembalikan.
     refundQuota(user.id);
     revalidatePath("/", "layout");
-    const message = err instanceof AiError ? err.message : "Terjadi kesalahan. Kuota tidak terpotong, silakan coba lagi.";
-    if (!(err instanceof AiError)) console.error("[cari] error tak terduga:", err);
-    return { status: "error", message };
+    return { status: "error", message: result.error };
   }
-
-  // Foto inspirasi: 4 per outfit + 8 untuk galeri, tanpa foto berulang dalam satu hasil.
-  const hints = buildHints(input);
-  const used = new Set<string>();
-  const photos = [];
-  for (const [i, o] of rec.outfits.entries()) {
-    photos.push(
-      await searchPhotos(o.kata_kunci_gambar, 4, {
-        hints: { ...hints, outfit: `${o.judul} ${o.atasan} ${o.bawahan} ${o.alas_kaki}` },
-        exclude: used,
-        seed: i,
-        needOne: true,
-      }),
-    );
-  }
-  // Galeri hanya berisi foto yang benar-benar relevan; bisa kurang dari 8, atau kosong.
-  // Kata kuncinya sama dengan outfit pertama, jadi di Unsplash memakai sisa hasil yang sudah di-cache (tanpa permintaan baru).
-  const gallery = await searchPhotos(rec.outfits[0]?.kata_kunci_gambar ?? "outfit", 8, {
-    hints,
-    exclude: used,
-    seed: 9,
-    page: 2,
-    minScore: 5,
-  });
-  const result: SearchResult = { rec, photos, gallery, mode: process.env.AI_MODE === "claude" ? "claude" : "contoh" };
 
   const saved = one<{ id: number }>(
     `INSERT INTO searches (user_id, query_text, activity, style, color, mood, had_image, ai_result)
