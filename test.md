@@ -1,0 +1,6 @@
+TRYON_MODE=perfectcorp
+PERFECTCORP_API_KEY=sk-IC-rmsWI3lFz6Ahr24pn-Wp2QqdTEM2sLPBgo1rOw-agTBa426mRrmVByCuZrS3I 
+
+TRYON_COST=3
+#https://unsplash.com
+UNSPLASH_ACCESS_KEY=nHj7X5VU6jNxzfgURMhQnE5ubNsf7vFnTAcCnFy1b3k
